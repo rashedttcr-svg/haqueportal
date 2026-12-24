@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICT ও পাইথন ইন্টারেক্টিভ লার্নিং হাব | GitHub Pages</title>
+  <meta name="description" content="HSC ICT সংখ্যা পদ্ধতি, বাইনারি যোগ-বিয়োগ, অকটাল/হেক্সাডেসিমাল রূপান্তর এবং পাইথন প্রোগ্রামিংয়ের ইন্টারেক্টিভ, হোভারযুক্ত ও মাল্টি-পেজ বাংলা লার্নিং পোর্টাল।" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Shared Portal CSS -->
+  <link rel="stylesheet" href="./css/portal.css" />
+</head>
+<body class="min-h-screen flex flex-col font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Main Header / Hero -->
+  <header class="relative overflow-hidden border-b border-slate-200 dark:border-slate-800 bg-gradient-to-br from-white via-indigo-50/70 to-sky-50/80 dark:from-slate-950 dark:via-indigo-950/40 dark:to-slate-900">
+    <!-- Animated Decorative Blobs -->
+    <div class="blob-a absolute -top-24 -left-24 w-72 h-72 rounded-full bg-indigo-400/20 dark:bg-indigo-600/20 blur-3xl pointer-events-none"></div>
+    <div class="blob-b absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-sky-400/20 dark:bg-cyan-600/20 blur-3xl pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+        <!-- Hero Left -->
+        <div class="space-y-5 max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover-card-fx">
+              <i class="fa-solid fa-graduation-cap text-base"></i> Haque Learning Academy
+            </span>
+            <button id="portal-theme-btn" aria-label="থিম পরিবর্তন করুন"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm hover-card-fx cursor-pointer">
+              <i id="portal-theme-icon" class="fa-solid fa-moon"></i>
+              <span id="portal-theme-label">ডার্ক মোড</span>
+            </button>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            <span class="bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 dark:from-indigo-400 dark:via-sky-400 dark:to-emerald-400 bg-clip-text text-transparent">
+              ICT ও পাইথন ইন্টারেক্টিভ লার্নিং হাব
+            </span>
+          </h1>
+
+          <p class="text-xl sm:text-2xl font-bold tracking-wide text-slate-700 dark:text-slate-200">
+            Haque Learning Academy
+          </p>
+
+          <!-- Search & Quick Actions -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <div class="relative flex-1 max-w-md">
+              <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input id="hub-search" type="text" placeholder="টপিক খুঁজুন (যেমন: হেক্সা, অকটাল, লুপ, while, if)..."
+                class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm transition hover:border-indigo-400" />
+            </div>
+            <a href="./pages/number-system.html"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition hover:-translate-y-0.5">
+              <i class="fa-solid fa-rocket"></i> শুরু করুন
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Right Stats Grid -->
+        <div class="grid grid-cols-2 gap-3.5 sm:min-w-[300px]">
+          <div class="portal-card p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-md">
+            <div class="text-3xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400">০৭</div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1">আলাদা লার্নিং পেজ</div>
+          </div>
+          <div class="portal-card p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-md">
+            <div class="text-3xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400">২৫+</div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1">ইন্টারেক্টিভ ট্যাব</div>
+          </div>
+          <div class="portal-card p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-md">
+            <div class="text-3xl font-extrabold font-mono text-amber-600 dark:text-amber-400">৩টি</div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1">প্র্যাকটিস কুইজ</div>
+          </div>
+          <div class="portal-card p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-md">
+            <div class="text-3xl font-extrabold font-mono text-rose-600 dark:text-rose-400">১০০%</div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1">বাংলা ও মোবাইল-ফ্রেন্ডলি</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+
+    <!-- Category Tabs Bar -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" role="tablist" aria-label="ক্যাটাগরি ফিল্টার">
+        <button data-cat="all" class="filter-tab active px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm cursor-pointer">
+          <i class="fa-solid fa-grip mr-1.5"></i>সকল বিষয় (৭)
+        </button>
+        <button data-cat="ict" class="filter-tab px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+          <i class="fa-solid fa-hashtag mr-1.5"></i>সংখ্যা পদ্ধতি (৪)
+        </button>
+        <button data-cat="python" class="filter-tab px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+          <i class="fa-brands fa-python mr-1.5"></i>পাইথন প্রোগ্রামিং (২)
+        </button>
+        <button data-cat="form" class="filter-tab px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+          <i class="fa-solid fa-file-excel mr-1.5"></i>তথ্য ফর্ম (১)
+        </button>
+        <button data-cat="quiz" class="filter-tab px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+          <i class="fa-solid fa-trophy mr-1.5"></i>কুইজযুক্ত পেজ (৩)
+        </button>
+      </div>
+
+      <span id="visible-count" class="text-sm font-semibold text-slate-500 dark:text-slate-400">
+        মোট ৭টি মডিউল দেখানো হচ্ছে
+      </span>
+    </section>
+
+    <!-- Cards Grid (Populated via JS for clean filtering & deep tab links) -->
+    <section id="modules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+    <!-- Interactive Quick-Preview Tabbed Explorer -->
+    <section class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden hover-card-fx">
+      <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mb-1">
+            এক নজরে সকল ট্যাব ও পেজ
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+            ট্যাব ভিত্তিক কুইক সূচিপত্র (Quick Directory)
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchDirTab('ict')" id="dir-tab-ict" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer">
+            সংখ্যা পদ্ধতি ম্যাপ
+          </button>
+          <button onclick="switchDirTab('python')" id="dir-tab-python" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition cursor-pointer">
+            পাইথন প্রোগ্রামিং ম্যাপ
+          </button>
+          <button onclick="switchDirTab('github')" id="dir-tab-github" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition cursor-pointer">
+            GitHub Pages গাইড
+          </button>
+        </div>
+      </div>
+
+      <div id="dir-panel-ict" class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="./pages/number-system.html#basics" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition hover:-translate-y-1 hover:shadow-md">
+          <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1 flex items-center justify-between">
+            <span>মূল ধারণা ও বেজ</span>
+            <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">পজিশনাল/নন-পজিশনাল, MSD/LSD ও ০-১৫ তুলনামূলক চার্ট।</p>
+        </a>
+        <a href="./pages/binary-add-sub.html#add" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition hover:-translate-y-1 hover:shadow-md">
+          <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center justify-between">
+            <span>বাইনারি যোগ ও বিয়োগ</span>
+            <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">ধাপে ধাপে Carry হাইলাইট, অটো-প্লে ও দশমিক যাচাইকরণ।</p>
+        </a>
+        <a href="./pages/binary-to-hex.html#converter" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 transition hover:-translate-y-1 hover:shadow-md">
+          <div class="font-bold text-blue-600 dark:text-blue-400 mb-1 flex items-center justify-between">
+            <span>8-4-2-1 হেক্সা শর্টকাট</span>
+            <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">৪-বিট কালার ব্লক ডায়াগ্রাম, স্যান্ডবক্স ও Hex↔Bin টগল।</p>
+        </a>
+        <a href="./pages/binary-to-octal.html#converter" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-500 transition hover:-translate-y-1 hover:shadow-md">
+          <div class="font-bold text-orange-600 dark:text-orange-400 mb-1 flex items-center justify-between">
+            <span>4-2-1 অকটাল চকবোর্ড</span>
+            <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">৩-বিট গ্রুপিং অ্যানিমেশন, কমলা ৪-২-১ টেবিল ও কুইজ।</p>
+        </a>
+      </div>
+
+      <div id="dir-panel-python" class="hidden p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="./pages/python-loops.html#while" class="group p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 hover:border-sky-400 transition hover:-translate-y-1 hover:shadow-md">
+          <div class="font-bold text-sky-700 dark:text-sky-400 mb-1 flex items-center justify-between">
+            <span>while লুপ</span><i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">শর্তভিত্তিক লুপ ও ব্যাটারি চার্জিং সিমুলেশন।</p>
+        </a>
+        <a href="./pages/python-loops.html#break" class="group p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 hover:border-rose-400 transition hover:-translate-y-1 hover:shadow-md">
+          <div class="font-bold text-rose-700 dark:text-rose-400 mb-1 flex items-center justify-between">
+            <span>break ও continue</span><i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">লুপ থামানো বা ধাপ বাদ দেওয়ার বাস্তব উদাহরণ।</p>
+        </a>
+        <a href="./pages/python-loops.html#nested" class="group p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 hover:border-emerald-400 transition hover:-translate-y-1 hover:shadow-md">
+          <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1 flex items-center justify-between">
+            <span>pass ও Nested লুপ</span><i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">প্লেসহোল্ডার ও নামতা/শ্রেণি রোল তালিকা।</p>
+        </a>
+        <a href="./pages/python-conditionals.html#sec-1" class="group p-4 rounded-2xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 hover:border-violet-400 transition hover:-translate-y-1 hover:shadow-md">
+          <div class="font-bold text-violet-700 dark:text-violet-400 mb-1 flex items-center justify-between">
+            <span>if / elif / else / Nested</span><i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">আলাদা ট্যাবে লাইভ কোড হাইলাইটার ও ট্রেসার।</p>
+        </a>
+      </div>
+
+      <div id="dir-panel-github" class="hidden p-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover-card-fx">
+            <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center mb-2">১</div>
+            <h3 class="font-bold text-slate-900 dark:text-white mb-1">রিপোজিটরি তৈরি করুন</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">GitHub-এ নতুন একটি Public রিপোজিটরি তৈরি করে এই প্রজেক্টের সব ফাইল ও ফোল্ডার (<code class="font-mono">index.html</code>, <code class="font-mono">pages/</code>, <code class="font-mono">css/</code>, <code class="font-mono">js/</code>) আপলোড করুন।</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover-card-fx">
+            <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center mb-2">২</div>
+            <h3 class="font-bold text-slate-900 dark:text-white mb-1">GitHub Pages চালু করুন</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">রিপোজিটরির <strong>Settings → Pages</strong> এ গিয়ে Branch হিসেবে <code class="font-mono">main</code> এবং ফোল্ডার <code class="font-mono">/ (root)</code> নির্বাচন করে Save করুন।</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover-card-fx">
+            <div class="w-8 h-8 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center mb-2">৩</div>
+            <h3 class="font-bold text-slate-900 dark:text-white mb-1">লাইভ লিংক শেয়ার করুন</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">১–২ মিনিটের মধ্যেই <code class="font-mono">username.github.io/repo-name/</code> ঠিকানায় আপনার পুরো ডাইনামিক ওয়েবসাইটটি লাইভ হয়ে যাবে।</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-graduation-cap text-indigo-500"></i>
+        <span><strong>ICT ও পাইথন ইন্টারেক্টিভ লার্নিং হাব</strong> • শ্রেণিকক্ষ ও স্ব-অধ্যয়নের জন্য নির্মিত</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span>GitHub Pages Ready</span>
+        <span>•</span>
+        <span>HTML5 • Tailwind CSS • Vanilla JS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared Hub Nav Script -->
+  <script src="./js/portal.js"></script>
+
+  <!-- Portal Dynamic Logic -->
+  <script>
+    const MODULES = [
+      {
+        id: 'number-system',
+        category: 'ict',
+        hasQuiz: true,
+        badge: 'HSC ICT অধ্যায়-৩',
+        title: 'সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস',
+        desc: 'পজিশনাল ও নন-পজিশনাল সংখ্যা, MSD/LSD এক্সপ্লোরার, ০–১৫ তুলনামূলক চার্ট, ধাপে ধাপে কনভার্টার, বাইনারি যোগ ল্যাব ও MCQ কুইজ।',
+        url: './pages/number-system.html',
+        icon: 'fa-layer-group',
+        gradient: 'from-indigo-600 to-emerald-500',
+        borderHover: 'hover:border-indigo-400 dark:hover:border-indigo-500',
+        badgeCls: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
+        chipCls: 'bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white dark:bg-slate-800 dark:hover:bg-indigo-600 dark:text-indigo-300 border-indigo-200/80 dark:border-slate-700',
+        tabs: [
+          { label: 'মূল ধারণা', hash: '#basics' },
+          { label: 'কনভার্টার', hash: '#converter' },
+          { label: 'নিয়মাবলি', hash: '#rules' },
+          { label: 'বাইনারি যোগ', hash: '#addition' },
+          { label: 'MCQ কুইজ', hash: '#quiz' }
+        ],
+        keywords: 'সংখ্যা পদ্ধতি number system decimal binary octal hex converter mcq quiz hsc ict msd lsd'
+      },
+      {
+        id: 'binary-add-sub',
+        category: 'ict',
+        hasQuiz: false,
+        badge: 'ভিজ্যুয়ালাইজার ল্যাব',
+        title: 'বাইনারি যোগ ও বিয়োগ',
+        desc: 'ডানদিক থেকে বামদিকে প্রতিটি বিটের Carry হাইলাইটসহ ধাপে ধাপে অ্যানিমেশন, দশমিক যাচাইকরণ এবং নিজের অঙ্ক চর্চার স্যান্ডবক্স।',
+        url: './pages/binary-add-sub.html',
+        icon: 'fa-plus-minus',
+        gradient: 'from-indigo-600 to-teal-500',
+        borderHover: 'hover:border-emerald-400 dark:hover:border-emerald-500',
+        badgeCls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+        chipCls: 'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white dark:bg-slate-800 dark:hover:bg-emerald-600 dark:text-emerald-300 border-emerald-200/80 dark:border-slate-700',
+        tabs: [
+          { label: 'বাইনারি যোগ (+)', hash: '#add' },
+          { label: 'বাইনারি বিয়োগ (-)', hash: '#sub' },
+          { label: 'দশমিক যাচাই', hash: '#decimal' },
+          { label: 'স্যান্ডবক্স', hash: '#sandbox' }
+        ],
+        keywords: 'বাইনারি যোগ বিয়োগ binary addition subtraction carry borrow দশমিক যাচাই'
+      },
+      {
+        id: 'binary-to-hex',
+        category: 'ict',
+        hasQuiz: true,
+        badge: '8-4-2-1 শর্টকাট',
+        title: 'বাইনারি ↔ হেক্সাডেসিমাল',
+        desc: '৪-বিট কালার-কোডেড ব্লক ডায়াগ্রাম, ইন্টারেক্টিভ 8-4-2-1 বিট স্যান্ডবক্স, হেক্সাডেসিমাল রেফারেন্স টেবিল ও প্র্যাকটিস কুইজ।',
+        url: './pages/binary-to-hex.html',
+        icon: 'fa-cubes',
+        gradient: 'from-blue-600 to-orange-500',
+        borderHover: 'hover:border-blue-400 dark:hover:border-blue-500',
+        badgeCls: 'bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+        chipCls: 'bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white dark:bg-slate-800 dark:hover:bg-blue-600 dark:text-blue-300 border-blue-200/80 dark:border-slate-700',
+        tabs: [
+          { label: 'কনভার্টার ও ডায়াগ্রাম', hash: '#converter' },
+          { label: 'প্র্যাকটিস কুইজ', hash: '#quiz' }
+        ],
+        keywords: 'বাইনারি হেক্সাডেসিমাল hexadecimal 8-4-2-1 shortcut padding converter quiz'
+      },
+      {
+        id: 'binary-to-octal',
+        category: 'ict',
+        hasQuiz: true,
+        badge: '4-2-1 চকবোর্ড',
+        title: 'বাইনারি থেকে অকটাল',
+        desc: 'স্লাইড-স্টাইল চকবোর্ড অ্যানিমেশন, কমলা ৪-২-১ শর্টকাট সারণি, ০–৭ অকটাল চার্ট, ৩-বিট সুইচবোর্ড ল্যাব ও অনুশীলন কুইজ।',
+        url: './pages/binary-to-octal.html',
+        icon: 'fa-chalkboard-user',
+        gradient: 'from-orange-500 to-amber-500',
+        borderHover: 'hover:border-orange-400 dark:hover:border-orange-500',
+        badgeCls: 'bg-orange-50 text-orange-700 dark:bg-orange-950/70 dark:text-orange-300 border-orange-200 dark:border-orange-800',
+        chipCls: 'bg-orange-50 hover:bg-orange-600 text-orange-700 hover:text-white dark:bg-slate-800 dark:hover:bg-orange-600 dark:text-orange-300 border-orange-200/80 dark:border-slate-700',
+        tabs: [
+          { label: 'চকবোর্ড ক্যালকুলেটর', hash: '#converter' },
+          { label: '৪-২-১ ল্যাব', hash: '#lab' },
+          { label: 'অনুশীলন কুইজ', hash: '#quiz' }
+        ],
+        keywords: 'বাইনারি অকটাল octal 4-2-1 chalkboard shortcut table quiz'
+      },
+      {
+        id: 'python-loops',
+        category: 'python',
+        hasQuiz: false,
+        badge: 'পাইথন লুপ গাইড',
+        title: 'লুপ কন্ট্রোল স্টেটমেন্ট',
+        desc: 'while, break, continue, pass ও Nested লুপের জন্য আলাদা পেজ, প্রতিটি কোড লাইনে হোভার বাংলা ব্যাখ্যা, বাস্তব উদাহরণ ও শেল আউটপুট।',
+        url: './pages/python-loops.html',
+        icon: 'fa-rotate',
+        gradient: 'from-sky-500 to-indigo-600',
+        borderHover: 'hover:border-sky-400 dark:hover:border-sky-500',
+        badgeCls: 'bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+        chipCls: 'bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white dark:bg-slate-800 dark:hover:bg-sky-600 dark:text-sky-300 border-sky-200/80 dark:border-slate-700',
+        tabs: [
+          { label: 'while', hash: '#while' },
+          { label: 'break', hash: '#break' },
+          { label: 'continue', hash: '#continue' },
+          { label: 'pass', hash: '#pass' },
+          { label: 'Nested', hash: '#nested' }
+        ],
+        keywords: 'python পাইথন লুপ loop while break continue pass nested real example'
+      },
+      {
+        id: 'python-conditionals',
+        category: 'python',
+        hasQuiz: false,
+        badge: 'পাইথন কন্ডিশনাল',
+        title: 'কন্ডিশনাল কন্ট্রোল স্টেটমেন্ট',
+        desc: 'if-elif-else, if-else (ভোটার যোগ্যতা) এবং Nested কন্ডিশনাল—প্রতিটি আলাদা ট্যাবে লাইভ কোড লাইন হাইলাইটার ও স্টেপ ট্রেসার।',
+        url: './pages/python-conditionals.html',
+        icon: 'fa-code-branch',
+        gradient: 'from-violet-600 to-fuchsia-600',
+        borderHover: 'hover:border-violet-400 dark:hover:border-violet-500',
+        badgeCls: 'bg-violet-50 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300 border-violet-200 dark:border-violet-800',
+        chipCls: 'bg-violet-50 hover:bg-violet-600 text-violet-700 hover:text-white dark:bg-slate-800 dark:hover:bg-violet-600 dark:text-violet-300 border-violet-200/80 dark:border-slate-700',
+        tabs: [
+          { label: 'if-elif-else', hash: '#sec-1' },
+          { label: 'if-else (ভোট)', hash: '#sec-2' },
+          { label: 'Nested', hash: '#sec-3' },
+          { label: 'সব একসাথে', hash: '#all' }
+        ],
+        keywords: 'python পাইথন conditional if elif else nested vote simulator tracer'
+      },
+      {
+        id: 'student-form',
+        category: 'form',
+        hasQuiz: false,
+        badge: 'Excel সংগ্রহ',
+        title: 'শিক্ষার্থী তথ্য ফর্ম',
+        desc: 'শিক্ষার্থীর নাম, মোবাইল নম্বর, প্রতিষ্ঠানের নাম ও শ্রেণি সংগ্রহ করে সরাসরি Microsoft Excel (.xlsx), CSV ও Google Sheets-এ সংরক্ষণ করুন।',
+        url: './pages/student-form.html',
+        icon: 'fa-file-excel',
+        gradient: 'from-emerald-600 to-teal-500',
+        borderHover: 'hover:border-emerald-400 dark:hover:border-emerald-500',
+        badgeCls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+        chipCls: 'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white dark:bg-slate-800 dark:hover:bg-emerald-600 dark:text-emerald-300 border-emerald-200/80 dark:border-slate-700',
+        tabs: [
+          { label: 'তথ্য ফর্ম', hash: '#form' },
+          { label: 'Excel ডাউনলোড', hash: '#records' },
+          { label: 'Google Sheets সিঙ্ক', hash: '#sheets' }
+        ],
+        keywords: 'শিক্ষার্থী তথ্য ফর্ম student form excel xlsx csv google sheets মোবাইল প্রতিষ্ঠান শ্রেণি'
+      }
+    ];
+
+    let activeCat = 'all';
+    let searchQuery = '';
+
+    function renderModules() {
+      const grid = document.getElementById('modules-grid');
+      const countEl = document.getElementById('visible-count');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = MODULES.filter((m) => {
+        const catOk =
+          activeCat === 'all' ||
+          (activeCat === 'quiz' ? m.hasQuiz : m.category === activeCat);
+        const searchOk =
+          !q ||
+          m.title.toLowerCase().includes(q) ||
+          m.desc.toLowerCase().includes(q) ||
+          m.badge.toLowerCase().includes(q) ||
+          m.keywords.toLowerCase().includes(q);
+        return catOk && searchOk;
+      });
+
+      countEl.textContent = filtered.length === 0
+        ? 'কোনো মডিউল পাওয়া যায়নি'
+        : `মোট ${filtered.length}টি মডিউল দেখানো হচ্ছে`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-16 text-center rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700">
+            <i class="fa-solid fa-magnifying-glass text-3xl text-slate-400 mb-3"></i>
+            <p class="text-lg font-bold text-slate-700 dark:text-slate-200">আপনার খোঁজা বিষয়টি পাওয়া যায়নি</p>
+            <p class="text-sm text-slate-500 mt-1">অন্য কোনো শব্দ দিয়ে চেষ্টা করুন অথবা 'সকল বিষয়' ট্যাব নির্বাচন করুন।</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((m, idx) => `
+        <article class="portal-card card-reveal flex flex-col justify-between rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-6 ${m.borderHover}" style="animation-delay:${idx * 50}ms">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${m.gradient} text-white flex items-center justify-center text-xl shadow-md shrink-0">
+                <i class="fa-solid ${m.icon}"></i>
+              </div>
+              <div class="flex flex-wrap justify-end gap-1.5">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${m.badgeCls}">${m.badge}</span>
+                ${m.hasQuiz ? '<span class="px-2 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-200 dark:border-amber-800">★ কুইজ</span>' : ''}
+              </div>
+            </div>
+
+            <a href="${m.url}" class="block group">
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition mb-2">
+                ${m.title}
+              </h2>
+            </a>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+              ${m.desc}
+            </p>
+
+            <!-- Direct Tab Links inside this module -->
+            <div class="mb-5">
+              <div class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
+                সরাসরি ট্যাবে যান:
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${m.tabs.map((t) => `
+                  <a href="${m.url}${t.hash}" class="tab-chip px-2.5 py-1 rounded-lg text-xs font-semibold border ${m.chipCls}">
+                    ${t.label}
+                  </a>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <a href="${m.url}" class="group mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
+            <span>সম্পূর্ণ পেজ খুলুন</span>
+            <span class="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-950 flex items-center justify-center transition-transform group-hover:translate-x-1">
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </span>
+          </a>
+        </article>
+      `).join('');
+
+      // Re-attach spotlight hover effect
+      document.querySelectorAll('.portal-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
+    }
+
+    // Category filter tabs
+    document.querySelectorAll('.filter-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.cat;
+        document.querySelectorAll('.filter-tab').forEach((b) => {
+          b.classList.remove('active', 'bg-indigo-600', 'text-white', 'shadow-sm');
+          b.classList.add('text-slate-600', 'dark:text-slate-300');
+        });
+        btn.classList.add('active', 'bg-indigo-600', 'text-white', 'shadow-sm');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        renderModules();
+      });
+    });
+
+    // Search input
+    document.getElementById('hub-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderModules();
+    });
+
+    // Quick Directory Tabs
+    function switchDirTab(tab) {
+      ['ict', 'python', 'github'].forEach((k) => {
+        const panel = document.getElementById(`dir-panel-${k}`);
+        const btn = document.getElementById(`dir-tab-${k}`);
+        if (k === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition cursor-pointer';
+        }
+      });
+    }
+
+    // Theme Toggle synced with localStorage
+    const themeBtn = document.getElementById('portal-theme-btn');
+    const themeIcon = document.getElementById('portal-theme-icon');
+    const themeLabel = document.getElementById('portal-theme-label');
+
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      themeIcon.className = dark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+      themeLabel.textContent = dark ? 'লাইট মোড' : 'ডার্ক মোড';
+    }
+
+    const saved = localStorage.getItem('ict-theme');
+    applyTheme(saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches));
+
+    themeBtn.addEventListener('click', () => {
+      const next = !document.documentElement.classList.contains('dark');
+      localStorage.setItem('ict-theme', next ? 'dark' : 'light');
+      applyTheme(next);
+    });
+
+    renderModules();
+  </script>
+</body>
+</html>
