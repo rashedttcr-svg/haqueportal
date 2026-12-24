@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Shared Portal CSS -->
-  <link rel="stylesheet" href="./css/portal.css" />
+  <link rel="stylesheet" href="./portal.css" />
 </head>
 <body class="min-h-screen flex flex-col font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
 
@@ -73,7 +73,7 @@
               <input id="hub-search" type="text" placeholder="টপিক খুঁজুন (যেমন: হেক্সা, অকটাল, লুপ, while, if)..."
                 class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm transition hover:border-indigo-400" />
             </div>
-            <a href="./pages/number-system.html"
+            <a href="./number-system.html"
               class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition hover:-translate-y-0.5">
               <i class="fa-solid fa-rocket"></i> শুরু করুন
             </a>
@@ -160,28 +160,28 @@
       </div>
 
       <div id="dir-panel-ict" class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <a href="./pages/number-system.html#basics" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition hover:-translate-y-1 hover:shadow-md">
+        <a href="./number-system.html#basics" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition hover:-translate-y-1 hover:shadow-md">
           <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1 flex items-center justify-between">
             <span>মূল ধারণা ও বেজ</span>
             <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
           </div>
           <p class="text-xs text-slate-600 dark:text-slate-300">পজিশনাল/নন-পজিশনাল, MSD/LSD ও ০-১৫ তুলনামূলক চার্ট।</p>
         </a>
-        <a href="./pages/binary-add-sub.html#add" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition hover:-translate-y-1 hover:shadow-md">
+        <a href="./binary-add-sub.html#add" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 transition hover:-translate-y-1 hover:shadow-md">
           <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center justify-between">
             <span>বাইনারি যোগ ও বিয়োগ</span>
             <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
           </div>
           <p class="text-xs text-slate-600 dark:text-slate-300">ধাপে ধাপে Carry হাইলাইট, অটো-প্লে ও দশমিক যাচাইকরণ।</p>
         </a>
-        <a href="./pages/binary-to-hex.html#converter" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 transition hover:-translate-y-1 hover:shadow-md">
+        <a href="./binary-to-hex.html#converter" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 transition hover:-translate-y-1 hover:shadow-md">
           <div class="font-bold text-blue-600 dark:text-blue-400 mb-1 flex items-center justify-between">
             <span>8-4-2-1 হেক্সা শর্টকাট</span>
             <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
           </div>
           <p class="text-xs text-slate-600 dark:text-slate-300">৪-বিট কালার ব্লক ডায়াগ্রাম, স্যান্ডবক্স ও Hex↔Bin টগল।</p>
         </a>
-        <a href="./pages/binary-to-octal.html#converter" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-500 transition hover:-translate-y-1 hover:shadow-md">
+        <a href="./binary-to-octal.html#converter" class="group p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-500 transition hover:-translate-y-1 hover:shadow-md">
           <div class="font-bold text-orange-600 dark:text-orange-400 mb-1 flex items-center justify-between">
             <span>4-2-1 অকটাল চকবোর্ড</span>
             <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
@@ -191,25 +191,25 @@
       </div>
 
       <div id="dir-panel-python" class="hidden p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <a href="./pages/python-loops.html#while" class="group p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 hover:border-sky-400 transition hover:-translate-y-1 hover:shadow-md">
+        <a href="./python-loops.html#while" class="group p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 hover:border-sky-400 transition hover:-translate-y-1 hover:shadow-md">
           <div class="font-bold text-sky-700 dark:text-sky-400 mb-1 flex items-center justify-between">
             <span>while লুপ</span><i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
           </div>
           <p class="text-xs text-slate-600 dark:text-slate-300">শর্তভিত্তিক লুপ ও ব্যাটারি চার্জিং সিমুলেশন।</p>
         </a>
-        <a href="./pages/python-loops.html#break" class="group p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 hover:border-rose-400 transition hover:-translate-y-1 hover:shadow-md">
+        <a href="./python-loops.html#break" class="group p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 hover:border-rose-400 transition hover:-translate-y-1 hover:shadow-md">
           <div class="font-bold text-rose-700 dark:text-rose-400 mb-1 flex items-center justify-between">
             <span>break ও continue</span><i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
           </div>
           <p class="text-xs text-slate-600 dark:text-slate-300">লুপ থামানো বা ধাপ বাদ দেওয়ার বাস্তব উদাহরণ।</p>
         </a>
-        <a href="./pages/python-loops.html#nested" class="group p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 hover:border-emerald-400 transition hover:-translate-y-1 hover:shadow-md">
+        <a href="./python-loops.html#nested" class="group p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 hover:border-emerald-400 transition hover:-translate-y-1 hover:shadow-md">
           <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1 flex items-center justify-between">
             <span>pass ও Nested লুপ</span><i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
           </div>
           <p class="text-xs text-slate-600 dark:text-slate-300">প্লেসহোল্ডার ও নামতা/শ্রেণি রোল তালিকা।</p>
         </a>
-        <a href="./pages/python-conditionals.html#sec-1" class="group p-4 rounded-2xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 hover:border-violet-400 transition hover:-translate-y-1 hover:shadow-md">
+        <a href="./python-conditionals.html#sec-1" class="group p-4 rounded-2xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 hover:border-violet-400 transition hover:-translate-y-1 hover:shadow-md">
           <div class="font-bold text-violet-700 dark:text-violet-400 mb-1 flex items-center justify-between">
             <span>if / elif / else / Nested</span><i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
           </div>
@@ -222,7 +222,7 @@
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover-card-fx">
             <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center mb-2">১</div>
             <h3 class="font-bold text-slate-900 dark:text-white mb-1">রিপোজিটরি তৈরি করুন</h3>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">GitHub-এ নতুন একটি Public রিপোজিটরি তৈরি করে এই প্রজেক্টের সব ফাইল ও ফোল্ডার (<code class="font-mono">index.html</code>, <code class="font-mono">pages/</code>, <code class="font-mono">css/</code>, <code class="font-mono">js/</code>) আপলোড করুন।</p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">GitHub-এ নতুন একটি Public রিপোজিটরি তৈরি করে এই প্রজেক্টের সব ফাইল (<code class="font-mono">index.html</code>, <code class="font-mono">portal.css</code>, <code class="font-mono">portal.js</code> ও সকল <code class="font-mono">.html</code> ফাইল) সরাসরি মূল (root) ফোল্ডারে আপলোড করুন।</p>
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover-card-fx">
             <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center mb-2">২</div>
@@ -255,7 +255,7 @@
   </footer>
 
   <!-- Shared Hub Nav Script -->
-  <script src="./js/portal.js"></script>
+  <script src="./portal.js"></script>
 
   <!-- Portal Dynamic Logic -->
   <script>
@@ -267,7 +267,7 @@
         badge: 'HSC ICT অধ্যায়-৩',
         title: 'সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস',
         desc: 'পজিশনাল ও নন-পজিশনাল সংখ্যা, MSD/LSD এক্সপ্লোরার, ০–১৫ তুলনামূলক চার্ট, ধাপে ধাপে কনভার্টার, বাইনারি যোগ ল্যাব ও MCQ কুইজ।',
-        url: './pages/number-system.html',
+        url: './number-system.html',
         icon: 'fa-layer-group',
         gradient: 'from-indigo-600 to-emerald-500',
         borderHover: 'hover:border-indigo-400 dark:hover:border-indigo-500',
@@ -289,7 +289,7 @@
         badge: 'ভিজ্যুয়ালাইজার ল্যাব',
         title: 'বাইনারি যোগ ও বিয়োগ',
         desc: 'ডানদিক থেকে বামদিকে প্রতিটি বিটের Carry হাইলাইটসহ ধাপে ধাপে অ্যানিমেশন, দশমিক যাচাইকরণ এবং নিজের অঙ্ক চর্চার স্যান্ডবক্স।',
-        url: './pages/binary-add-sub.html',
+        url: './binary-add-sub.html',
         icon: 'fa-plus-minus',
         gradient: 'from-indigo-600 to-teal-500',
         borderHover: 'hover:border-emerald-400 dark:hover:border-emerald-500',
@@ -310,7 +310,7 @@
         badge: '8-4-2-1 শর্টকাট',
         title: 'বাইনারি ↔ হেক্সাডেসিমাল',
         desc: '৪-বিট কালার-কোডেড ব্লক ডায়াগ্রাম, ইন্টারেক্টিভ 8-4-2-1 বিট স্যান্ডবক্স, হেক্সাডেসিমাল রেফারেন্স টেবিল ও প্র্যাকটিস কুইজ।',
-        url: './pages/binary-to-hex.html',
+        url: './binary-to-hex.html',
         icon: 'fa-cubes',
         gradient: 'from-blue-600 to-orange-500',
         borderHover: 'hover:border-blue-400 dark:hover:border-blue-500',
@@ -329,7 +329,7 @@
         badge: '4-2-1 চকবোর্ড',
         title: 'বাইনারি থেকে অকটাল',
         desc: 'স্লাইড-স্টাইল চকবোর্ড অ্যানিমেশন, কমলা ৪-২-১ শর্টকাট সারণি, ০–৭ অকটাল চার্ট, ৩-বিট সুইচবোর্ড ল্যাব ও অনুশীলন কুইজ।',
-        url: './pages/binary-to-octal.html',
+        url: './binary-to-octal.html',
         icon: 'fa-chalkboard-user',
         gradient: 'from-orange-500 to-amber-500',
         borderHover: 'hover:border-orange-400 dark:hover:border-orange-500',
@@ -349,7 +349,7 @@
         badge: 'পাইথন লুপ গাইড',
         title: 'লুপ কন্ট্রোল স্টেটমেন্ট',
         desc: 'while, break, continue, pass ও Nested লুপের জন্য আলাদা পেজ, প্রতিটি কোড লাইনে হোভার বাংলা ব্যাখ্যা, বাস্তব উদাহরণ ও শেল আউটপুট।',
-        url: './pages/python-loops.html',
+        url: './python-loops.html',
         icon: 'fa-rotate',
         gradient: 'from-sky-500 to-indigo-600',
         borderHover: 'hover:border-sky-400 dark:hover:border-sky-500',
@@ -371,7 +371,7 @@
         badge: 'পাইথন কন্ডিশনাল',
         title: 'কন্ডিশনাল কন্ট্রোল স্টেটমেন্ট',
         desc: 'if-elif-else, if-else (ভোটার যোগ্যতা) এবং Nested কন্ডিশনাল—প্রতিটি আলাদা ট্যাবে লাইভ কোড লাইন হাইলাইটার ও স্টেপ ট্রেসার।',
-        url: './pages/python-conditionals.html',
+        url: './python-conditionals.html',
         icon: 'fa-code-branch',
         gradient: 'from-violet-600 to-fuchsia-600',
         borderHover: 'hover:border-violet-400 dark:hover:border-violet-500',
@@ -392,7 +392,7 @@
         badge: 'Excel সংগ্রহ',
         title: 'শিক্ষার্থী তথ্য ফর্ম',
         desc: 'শিক্ষার্থীর নাম, মোবাইল নম্বর, প্রতিষ্ঠানের নাম ও শ্রেণি সংগ্রহ করে সরাসরি Microsoft Excel (.xlsx), CSV ও Google Sheets-এ সংরক্ষণ করুন।',
-        url: './pages/student-form.html',
+        url: './student-form.html',
         icon: 'fa-file-excel',
         gradient: 'from-emerald-600 to-teal-500',
         borderHover: 'hover:border-emerald-400 dark:hover:border-emerald-500',

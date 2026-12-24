@@ -3,20 +3,17 @@
  * Works cleanly on GitHub Pages (relative paths) and local file:// preview
  */
 (function () {
-  const isSubPage = window.location.pathname.includes('/pages/') ||
-    window.location.href.includes('/pages/') ||
-    window.location.href.includes('\\pages\\');
-  const prefix = isSubPage ? '../' : './';
+  const prefix = './';
 
   const pages = [
     { id: 'home', label: 'হোম হাব', icon: '🏠', href: `${prefix}index.html`, tip: 'সকল মডিউল ও ড্যাশবোর্ড' },
-    { id: 'number-system', label: 'সংখ্যা পদ্ধতি', icon: '🔢', href: `${prefix}pages/number-system.html`, tip: 'HSC ICT অধ্যায়-৩ কনভার্টার ও কুইজ' },
-    { id: 'binary-add-sub', label: 'বাইনারি যোগ-বিয়োগ', icon: '➕', href: `${prefix}pages/binary-add-sub.html`, tip: 'ধাপে ধাপে Carry ভিজ্যুয়ালাইজার' },
-    { id: 'binary-to-hex', label: 'বাইনারি ↔ হেক্সা', icon: 'HEX', href: `${prefix}pages/binary-to-hex.html`, tip: '8-4-2-1 শর্টকাট পদ্ধতি' },
-    { id: 'binary-to-octal', label: 'বাইনারি → অকটাল', icon: 'OCT', href: `${prefix}pages/binary-to-octal.html`, tip: '4-2-1 চকবোর্ড ল্যাব ও কুইজ' },
-    { id: 'python-loops', label: 'পাইথন লুপ', icon: '🔁', href: `${prefix}pages/python-loops.html`, tip: 'while, break, continue, pass, Nested' },
-    { id: 'python-conditionals', label: 'পাইথন কন্ডিশনাল', icon: '⚡', href: `${prefix}pages/python-conditionals.html`, tip: 'if, elif, else ও Nested সিমুলেটর' },
-    { id: 'student-form', label: 'শিক্ষার্থী তথ্য ফর্ম', icon: '📝', href: `${prefix}pages/student-form.html`, tip: 'শিক্ষার্থীর তথ্য সংগ্রহ ও Excel ডাউনলোড' },
+    { id: 'number-system', label: 'সংখ্যা পদ্ধতি', icon: '🔢', href: `${prefix}number-system.html`, tip: 'HSC ICT অধ্যায়-৩ কনভার্টার ও কুইজ' },
+    { id: 'binary-add-sub', label: 'বাইনারি যোগ-বিয়োগ', icon: '➕', href: `${prefix}binary-add-sub.html`, tip: 'ধাপে ধাপে Carry ভিজ্যুয়ালাইজার' },
+    { id: 'binary-to-hex', label: 'বাইনারি ↔ হেক্সা', icon: 'HEX', href: `${prefix}binary-to-hex.html`, tip: '8-4-2-1 শর্টকাট পদ্ধতি' },
+    { id: 'binary-to-octal', label: 'বাইনারি → অকটাল', icon: 'OCT', href: `${prefix}binary-to-octal.html`, tip: '4-2-1 চকবোর্ড ল্যাব ও কুইজ' },
+    { id: 'python-loops', label: 'পাইথন লুপ', icon: '🔁', href: `${prefix}python-loops.html`, tip: 'while, break, continue, pass, Nested' },
+    { id: 'python-conditionals', label: 'পাইথন কন্ডিশনাল', icon: '⚡', href: `${prefix}python-conditionals.html`, tip: 'if, elif, else ও Nested সিমুলেটর' },
+    { id: 'student-form', label: 'শিক্ষার্থী তথ্য ফর্ম', icon: '📝', href: `${prefix}student-form.html`, tip: 'শিক্ষার্থীর তথ্য সংগ্রহ ও Excel ডাউনলোড' },
   ];
 
   function detectActiveId() {
