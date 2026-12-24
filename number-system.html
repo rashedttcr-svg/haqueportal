@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস | HSC ICT অধ্যায়-৩</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali + JetBrains Mono for numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Shared Hub Styles -->
+    <link rel="stylesheet" href="../css/portal.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & Subtle Animations */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        .tab-panel {
+            animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Enhanced Hover Interactions */
+        .nav-tab {
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .nav-tab:hover:not(.active) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.35);
+        }
+        button:not(.nav-tab):hover {
+            transform: translateY(-1px);
+        }
+        .base-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .base-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px -12px rgba(79, 70, 229, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header & Hero Section -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand Logo & Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-mono font-bold text-lg shadow-md hover-card-fx">
+                        10<sub class="text-xs">2</sub>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-indigo-600 to-emerald-600 dark:from-indigo-400 dark:to-emerald-400 bg-clip-text text-transparent leading-tight">
+                            সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস
+                        </h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+                            HSC ICT অধ্যায়-৩ | ইন্টারঅ্যাক্টিভ লার্নিং ও কনভার্শন ল্যাব
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Theme Toggle & Quick Info -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                        <i class="fa-solid fa-graduation-cap"></i> ১ম, ২য় ও ৩য় ক্লাস লেকচার
+                    </span>
+                    <button id="theme-toggle" aria-label="থিম পরিবর্তন করুন" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                        <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horizontal Scrollable Navigation Tabs -->
+            <nav aria-label="প্রধান মেনু" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-2.5 border-t border-slate-100 dark:border-slate-800/80">
+                <button data-tab="basics" class="nav-tab active flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>১. মূল ধারণা ও শ্রেণিবিভাগ</span>
+                </button>
+                <button data-tab="converter" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-calculator"></i>
+                    <span>২. ইন্টারঅ্যাক্টিভ কনভার্টার</span>
+                </button>
+                <button data-tab="rules" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>৩. রূপান্তরের নিয়ম ও উদাহরণ</span>
+                </button>
+                <button data-tab="addition" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-plus-minus"></i>
+                    <span>৪. বাইনারি যোগ ল্যাব</span>
+                </button>
+                <button data-tab="quiz" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>৫. কুইজ ও অনুশীলন</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- =====================================================================
+             MODULE 1: মূল ধারণা ও শ্রেণিবিভাগ (Basics & Classification)
+        ====================================================================== -->
+        <section id="tab-basics" class="tab-panel space-y-8">
+            <!-- Learning Outcomes Banner -->
+            <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-emerald-600 rounded-2xl p-6 sm:p-8 text-white shadow-lg hover-card-fx">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-semibold tracking-wide">
+                            শিখনফল (Learning Outcomes)
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-bold">সংখ্যা পদ্ধতির মৌলিক ভিত্তি ও শ্রেণিবিভাগ</h2>
+                        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                            কোনো সংখ্যা লেখা বা প্রকাশ করার পদ্ধতিকেই সংখ্যা পদ্ধতি (Number System) বলে। এই অধ্যায়ে আমরা পজিশনাল ও নন-পজিশনাল সংখ্যা পদ্ধতি, ভিত্তি (Base), MSD/LSD এবং রূপান্তরের সম্পর্ক জানব।
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 sm:min-w-[280px]">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/20 hover:bg-white/20 transition">
+                            <div class="text-2xl font-bold font-mono">২ প্রকার</div>
+                            <div class="text-xs text-indigo-100">প্রধান সংখ্যা পদ্ধতি</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/20 hover:bg-white/20 transition">
+                            <div class="text-2xl font-bold font-mono">৪টি</div>
+                            <div class="text-xs text-indigo-100">পজিশনাল সংখ্যা পদ্ধতি</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Classification Cards: Non-Positional vs Positional -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Non-Positional -->
+                <div class="base-card bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-amber-400">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-monument"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">১. নন-পজিশনাল (অস্থানিক সংখ্যা পদ্ধতি)</h3>
+                            <span class="text-xs text-amber-600 dark:text-amber-400 font-medium">প্রাচীন সংখ্যা পদ্ধতি</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+                        যে সংখ্যা পদ্ধতিতে সংখ্যার মান ব্যবহৃত চিহ্ন বা অঙ্কগুলোর অবস্থানের ওপর নির্ভর করে না, শুধুমাত্র অঙ্কগুলোর <strong>নিজস্ব মান</strong> থাকে, তাকে নন-পজিশনাল সংখ্যা পদ্ধতি বলে। এর কোনো স্থানীয় মান থাকে না।
+                    </p>
+                    <div class="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 rounded-xl p-4">
+                        <div class="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1">উদাহরণ:</div>
+                        <p class="text-sm text-slate-700 dark:text-slate-300">
+                            প্রাচীন মিশরীয় <strong>হায়ারোগ্লিফিক্স (Hieroglyphics)</strong> সংখ্যা পদ্ধতি, ট্যালি মার্কস, রোমান সংখ্যা পদ্ধতি।
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Positional -->
+                <div class="base-card bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-400">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">২. পজিশনাল (স্থানিক সংখ্যা পদ্ধতি)</h3>
+                            <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">আধুনিক ও ডিজিটাল পদ্ধতি</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed mb-3">
+                        পজিশনাল সংখ্যা পদ্ধতিতে কোনো একটি সংখ্যার মান বের করার জন্য <strong>তিনটি ডেটা</strong> দরকার হয়:
+                    </p>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-start gap-2.5 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl hover:bg-indigo-50/70 dark:hover:bg-indigo-950/30 transition">
+                            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold shrink-0 mt-0.5">১</span>
+                            <span>সংখ্যাটিতে ব্যবহৃত অঙ্কগুলোর <strong>নিজস্ব মান (Face Value)</strong></span>
+                        </li>
+                        <li class="flex items-start gap-2.5 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl hover:bg-indigo-50/70 dark:hover:bg-indigo-950/30 transition">
+                            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold shrink-0 mt-0.5">২</span>
+                            <span>সংখ্যা পদ্ধতির <strong>বেজ (Base) বা ভিত্তি</strong> (মোট মৌলিক অঙ্কের সংখ্যা)</span>
+                        </li>
+                        <li class="flex items-start gap-2.5 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl hover:bg-indigo-50/70 dark:hover:bg-indigo-950/30 transition">
+                            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold shrink-0 mt-0.5">৩</span>
+                            <span>সংখ্যাটিতে ব্যবহৃত অঙ্কগুলোর অবস্থান বা <strong>স্থানীয় মান (Positional Value)</strong></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Positional Number System Base & Digits Cards + Relationship -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xl font-bold">পজিশনাল সংখ্যা পদ্ধতির ভিত্তি ও মৌলিক অঙ্কসমূহ</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">বাইনারি, অকট্যাল ও হেক্সাডেসিমেল বেজগুলো ২-এর ঘাত/গুণিতক (2<sup>1</sup>, 2<sup>3</sup>, 2<sup>4</sup>)</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Decimal -->
+                    <div class="base-card rounded-2xl p-5 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40 border border-blue-200 dark:border-blue-800/60 hover:border-blue-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-lg text-blue-900 dark:text-blue-200">দশমিক (Decimal)</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-mono text-xs font-bold">Base: 10</span>
+                        </div>
+                        <div class="text-xs text-slate-600 dark:text-slate-400 mb-3">মোট অঙ্ক: ১০টি</div>
+                        <div class="font-mono text-sm font-semibold bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-blue-100 dark:border-slate-800 text-center">
+                            0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+                        </div>
+                    </div>
+
+                    <!-- Binary -->
+                    <div class="base-card rounded-2xl p-5 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 border border-emerald-200 dark:border-emerald-800/60 hover:border-emerald-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-lg text-emerald-900 dark:text-emerald-200">বাইনারি (Binary)</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-mono text-xs font-bold">Base: 2 (2<sup>1</sup>)</span>
+                        </div>
+                        <div class="text-xs text-slate-600 dark:text-slate-400 mb-3">মোট বিট: ২টি (১ বিট)</div>
+                        <div class="font-mono text-sm font-semibold bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-emerald-100 dark:border-slate-800 text-center">
+                            0, 1
+                        </div>
+                    </div>
+
+                    <!-- Octal -->
+                    <div class="base-card rounded-2xl p-5 bg-gradient-to-br from-purple-50 to-fuchsia-50 dark:from-purple-950/40 dark:to-fuchsia-950/40 border border-purple-200 dark:border-purple-800/60 hover:border-purple-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-lg text-purple-900 dark:text-purple-200">অকট্যাল (Octal)</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-600 text-white font-mono text-xs font-bold">Base: 8 (2<sup>3</sup>)</span>
+                        </div>
+                        <div class="text-xs text-slate-600 dark:text-slate-400 mb-3">মোট অঙ্ক: ৮টি (৩ বিট গ্রুপ)</div>
+                        <div class="font-mono text-sm font-semibold bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-purple-100 dark:border-slate-800 text-center">
+                            0, 1, 2, 3, 4, 5, 6, 7
+                        </div>
+                    </div>
+
+                    <!-- Hexadecimal -->
+                    <div class="base-card rounded-2xl p-5 bg-gradient-to-br from-rose-50 to-orange-50 dark:from-rose-950/40 dark:to-orange-950/40 border border-rose-200 dark:border-rose-800/60 hover:border-rose-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-lg text-rose-900 dark:text-rose-200">হেক্সাডেসিমেল</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-mono text-xs font-bold">Base: 16 (2<sup>4</sup>)</span>
+                        </div>
+                        <div class="text-xs text-slate-600 dark:text-slate-400 mb-3">মোট অঙ্ক: ১৬টি (৪ বিট গ্রুপ)</div>
+                        <div class="font-mono text-sm font-semibold bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-rose-100 dark:border-slate-800 text-center">
+                            0-9, A, B, C, D, E, F
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Positional Weight Explorer (MSD/LSD & MSB/LSB) -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5 hover-card-fx">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass-chart text-indigo-600"></i>
+                            স্থানীয় মান (Positional Weight) ও MSD/LSD এক্সপ্লোরার
+                        </h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">
+                            র‍্যাডিক্স পয়েন্ট (Radix Point)-এর বামে পূর্ণাংশ (ধনাত্মক ঘাত) এবং ডানে ভগ্নাংশ (ঋণাত্মক ঘাত) থাকে।
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="renderWeightExplorer('decimal')" id="btn-weight-dec" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer">
+                            দশমিক: (23501.237)<sub>10</sub>
+                        </button>
+                        <button onclick="renderWeightExplorer('binary')" id="btn-weight-bin" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                            বাইনারি: (11001.110)<sub>2</sub>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Weight Table Container -->
+                <div id="weight-explorer-container" class="overflow-x-auto pb-2">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+                    <div>
+                        <strong class="text-indigo-600 dark:text-indigo-400">MSD / MSB:</strong> Most Significant Digit / Bit (সবচেয়ে বামের সর্বোচ্চ স্থানীয় মানের অঙ্ক/বিট)।
+                    </div>
+                    <div>
+                        <strong class="text-emerald-600 dark:text-emerald-400">LSD / LSB:</strong> Least Significant Digit / Bit (সবচেয়ে ডানের সর্বনিম্ন স্থানীয় মানের অঙ্ক/বিট)।
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparative Table (0 to 15) -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 hover-card-fx">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold">দশমিক, বাইনারি, অকট্যাল ও হেক্সাডেসিমেল তুলনামূলক চার্ট (০ - ১৫)</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">শর্টকাট রূপান্তরের জন্য ৩-বিট (অকট্যাল) ও ৪-বিট (হেক্সাডেসিমেল) বাইনারি মান মনে রাখা অত্যন্ত জরুরি</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="table-search" placeholder="সংখ্যা খুঁজুন (যেমন: 10, A, 1111)..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                    <table class="w-full text-center border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm">
+                                <th class="py-3 px-4 font-bold border-b border-slate-200 dark:border-slate-700">দশমিক (Base 10)</th>
+                                <th class="py-3 px-4 font-bold border-b border-slate-200 dark:border-slate-700">বাইনারি (৪-বিট)</th>
+                                <th class="py-3 px-4 font-bold border-b border-slate-200 dark:border-slate-700">বাইনারি (৩-বিট গ্রুপ)</th>
+                                <th class="py-3 px-4 font-bold border-b border-slate-200 dark:border-slate-700">অকট্যাল (Base 8)</th>
+                                <th class="py-3 px-4 font-bold border-b border-slate-200 dark:border-slate-700">হেক্সাডেসিমেল (Base 16)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparative-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono text-sm">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             MODULE 2: ইন্টারঅ্যাক্টিভ কনভার্টার (Step-by-Step Converter)
+        ====================================================================== -->
+        <section id="tab-converter" class="tab-panel hidden space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold mb-1">
+                            ধাপে ধাপে সমাধান ল্যাব
+                        </span>
+                        <h2 class="text-2xl font-bold">সংখ্যা পদ্ধতি রূপান্তর ক্যালকুলেটর (Step-by-Step)</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">পূর্ণাংশ ও ভগ্নাংশসহ যেকোনো সংখ্যা লিখুন এবং লেকচার স্লাইডের নিয়ম অনুযায়ী সম্পূর্ণ সমাধান দেখুন।</p>
+                    </div>
+                </div>
+
+                <!-- Quick Preset Slide Examples -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-amber-500"></i> স্লাইডের উদাহরণসমূহ এক ক্লিকে লোড করুন:
+                    </label>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="loadPreset('99', 10, 2)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (99)<sub>10</sub> → (?)<sub>2</sub>
+                        </button>
+                        <button onclick="loadPreset('0.375', 10, 2)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (.375)<sub>10</sub> → (?)<sub>2</sub>
+                        </button>
+                        <button onclick="loadPreset('469', 10, 8)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (469)<sub>10</sub> → (?)<sub>8</sub>
+                        </button>
+                        <button onclick="loadPreset('0.046875', 10, 8)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (0.046875)<sub>10</sub> → (?)<sub>8</sub>
+                        </button>
+                        <button onclick="loadPreset('850', 10, 16)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (850)<sub>10</sub> → (?)<sub>16</sub>
+                        </button>
+                        <button onclick="loadPreset('0.850', 10, 16)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (0.850)<sub>10</sub> → (?)<sub>16</sub>
+                        </button>
+                        <button onclick="loadPreset('11101011', 2, 10)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (11101011)<sub>2</sub> → (?)<sub>10</sub>
+                        </button>
+                        <button onclick="loadPreset('11001.110', 2, 10)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (11001.110)<sub>2</sub> → (?)<sub>10</sub>
+                        </button>
+                        <button onclick="loadPreset('11101011', 2, 8)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (11101011)<sub>2</sub> → (?)<sub>8</sub>
+                        </button>
+                        <button onclick="loadPreset('0.1111011', 2, 8)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (.1111011)<sub>2</sub> → (?)<sub>8</sub>
+                        </button>
+                        <button onclick="loadPreset('101101.11010101', 2, 16)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (101101.11010101)<sub>2</sub> → (?)<sub>16</sub>
+                        </button>
+                        <button onclick="loadPreset('12A', 16, 8)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-purple-100 dark:bg-slate-800 dark:hover:bg-purple-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (12A)<sub>16</sub> → (?)<sub>8</sub>
+                        </button>
+                        <button onclick="loadPreset('127', 8, 16)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-purple-100 dark:bg-slate-800 dark:hover:bg-purple-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                            (127)<sub>8</sub> → (?)<sub>16</sub>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Converter Input Form -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
+                    <div class="md:col-span-5 space-y-1.5">
+                        <label for="conv-input" class="block text-sm font-bold text-slate-700 dark:text-slate-200">সংখ্যা লিখুন (Input Number):</label>
+                        <input type="text" id="conv-input" value="99" placeholder="যেমন: 99, 25.75, 12A" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 uppercase">
+                    </div>
+
+                    <div class="md:col-span-3 space-y-1.5">
+                        <label for="conv-from" class="block text-sm font-bold text-slate-700 dark:text-slate-200">প্রদত্ত পদ্ধতি (From):</label>
+                        <select id="conv-from" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="10" selected>দশমিক (Decimal - 10)</option>
+                            <option value="2">বাইনারি (Binary - 2)</option>
+                            <option value="8">অকট্যাল (Octal - 8)</option>
+                            <option value="16">হেক্সাডেসিমেল (Hex - 16)</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-1 flex justify-center">
+                        <button onclick="swapBases()" title="ভিত্তি অদলবদল করুন" class="p-3 rounded-xl bg-slate-200 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-slate-700 dark:hover:bg-indigo-600 dark:text-slate-200 transition cursor-pointer">
+                            <i class="fa-solid fa-right-left"></i>
+                        </button>
+                    </div>
+
+                    <div class="md:col-span-3 space-y-1.5">
+                        <label for="conv-to" class="block text-sm font-bold text-slate-700 dark:text-slate-200">কাঙ্ক্ষিত পদ্ধতি (To):</label>
+                        <select id="conv-to" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="2" selected>বাইনারি (Binary - 2)</option>
+                            <option value="8">অকট্যাল (Octal - 8)</option>
+                            <option value="16">হেক্সাডেসিমেল (Hex - 16)</option>
+                            <option value="10">দশমিক (Decimal - 10)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Error Alert Box -->
+                <div id="conv-error" class="hidden p-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-medium flex items-center gap-2.5">
+                    <i class="fa-solid fa-circle-exclamation text-lg"></i>
+                    <span id="conv-error-text"></span>
+                </div>
+
+                <!-- Final Answer Card -->
+                <div id="conv-result-banner" class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover-card-fx">
+                    <div>
+                        <div class="text-xs uppercase tracking-wider text-emerald-100 font-semibold mb-1">চূড়ান্ত ফলাফল (Result)</div>
+                        <div id="conv-final-output" class="text-2xl sm:text-3xl font-mono font-bold tracking-wide break-all">
+                            (99)<sub>10</sub> = (1100011)<sub>2</sub>
+                        </div>
+                    </div>
+                    <button onclick="copyConversionResult()" class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-sm font-semibold backdrop-blur-sm transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-regular fa-copy"></i> ফলাফল কপি করুন
+                    </button>
+                </div>
+
+                <!-- Step-by-Step Detailed Explanation Area -->
+                <div id="conv-steps-container" class="space-y-6">
+                    <!-- Dynamically populated with division tables, multiplication tables, bit grouping, etc. -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             MODULE 3: রূপান্তরের নিয়মাবলি ও উদাহরণ (Conversion Rules & Slide Examples)
+        ====================================================================== -->
+        <section id="tab-rules" class="tab-panel hidden space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold">সংখ্যা পদ্ধতি রূপান্তরের নিয়মাবলি ও স্লাইড নোটস</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">১ম, ২য় ও ৩য় ক্লাসের সকল গুরুত্বপূর্ণ নিয়মাবলি এবং বোর্ড পরীক্ষার বিশেষ প্রশ্ন ও সমাধান</p>
+                </div>
+
+                <!-- Special Exam Question Highlight Box -->
+                <div class="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 border-l-4 border-amber-500 rounded-2xl p-5 sm:p-6 space-y-3 hover-card-fx">
+                    <div class="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-lg">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        <span>বিশেষ অনুধাবনমূলক প্রশ্ন (১ম ক্লাস স্লাইড থেকে): (17)<sub>8</sub> এর পরের সংখ্যাটি কত?</span>
+                    </div>
+                    <div class="text-sm sm:text-base text-slate-700 dark:text-slate-300 space-y-2 leading-relaxed">
+                        <p><strong>সমাধান:</strong> অকট্যাল সংখ্যা পদ্ধতিতে মৌলিক অঙ্ক হলো ০ থেকে ৭ পর্যন্ত (মোট ৮টি)। এখানে ৭ হলো সর্বোচ্চ অঙ্ক। তাই (17)<sub>8</sub> এর সাথে ১ যোগ করলে পরের সংখ্যাটি পাওয়া যাবে:</p>
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-amber-200/70 dark:border-amber-800/50 font-mono text-sm space-y-1">
+                            <div>ধাপ ১: (17)<sub>8</sub> কে দশমিকে রূপান্তর = 1 × 8<sup>1</sup> + 7 × 8<sup>0</sup> = 8 + 7 = (15)<sub>10</sub></div>
+                            <div>ধাপ ২: পরের দশমিক সংখ্যা = 15 + 1 = (16)<sub>10</sub></div>
+                            <div>ধাপ ৩: (16)<sub>10</sub> কে অকট্যালে রূপান্তর → 16 ÷ 8 = ভাগফল 2, ভাগশেষ 0</div>
+                            <div class="text-emerald-600 dark:text-emerald-400 font-bold pt-1">অতএব, (17)<sub>8</sub> এর পরের সংখ্যাটি হলো (20)<sub>8</sub>।</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rules Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Rule 1: Decimal to Any Base -->
+                    <div class="base-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 bg-slate-50/50 dark:bg-slate-800/30 hover:border-indigo-400">
+                        <div class="flex items-center gap-2.5 text-indigo-600 dark:text-indigo-400 font-bold text-lg">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-sm">১</span>
+                            <h3>দশমিক থেকে অন্য যেকোনো সংখ্যা পদ্ধতি</h3>
+                        </div>
+                        <div class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70">
+                                <strong class="text-slate-900 dark:text-white block mb-1">পূর্ণাংশের ক্ষেত্রে (ভাগ পদ্ধতি):</strong>
+                                <ol class="list-decimal list-inside space-y-1">
+                                    <li>কাঙ্ক্ষিত সংখ্যা পদ্ধতির বেজ (২, ৮ বা ১৬) দ্বারা ভাগ করতে হবে এবং ভাগশেষ সংরক্ষণ করতে হবে।</li>
+                                    <li>ভাগফল শূন্য (0) না হওয়া পর্যন্ত প্রক্রিয়াটি চলতে থাকবে।</li>
+                                    <li>প্রাপ্ত ভাগশেষগুলোকে <strong>নিচ থেকে উপরে (MSB → LSB)</strong> সাজিয়ে লিখলেই রূপান্তরিত পূর্ণাংশ পাওয়া যাবে।</li>
+                                </ol>
+                            </div>
+                            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70">
+                                <strong class="text-slate-900 dark:text-white block mb-1">ভগ্নাংশের ক্ষেত্রে (গুণ পদ্ধতি):</strong>
+                                <ol class="list-decimal list-inside space-y-1">
+                                    <li>ভগ্নাংশটিকে কাঙ্ক্ষিত বেজ দ্বারা গুণ করে প্রাপ্ত গুণফলের পূর্ণাংশটি সংরক্ষণ করতে হবে।</li>
+                                    <li>ভগ্নাংশ শূন্য না হওয়া পর্যন্ত (অথবা ৪-৫ ঘর পর্যন্ত) গুণ চালিয়ে যেতে হবে।</li>
+                                    <li>র‍্যাডিক্স পয়েন্টের পরে প্রাপ্ত পূর্ণাংশগুলোকে <strong>উপর থেকে নিচে</strong> সাজিয়ে লিখতে হবে।</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 2: Any Base to Decimal -->
+                    <div class="base-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 bg-slate-50/50 dark:bg-slate-800/30 hover:border-emerald-400">
+                        <div class="flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 font-bold text-lg">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-sm">২</span>
+                            <h3>যেকোনো সংখ্যা পদ্ধতি থেকে দশমিক</h3>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                            <ol class="list-decimal list-inside space-y-1.5">
+                                <li><strong>ধাপ-১:</strong> প্রদত্ত সংখ্যাটির বেজ শনাক্ত করে সংখ্যাটির অন্তর্গত প্রত্যেকটি অঙ্কের স্থানীয় মান (Base<sup>position</sup>) বের করতে হবে।</li>
+                                <li><strong>ধাপ-২:</strong> সংখ্যার অন্তর্গত প্রত্যেকটি অঙ্কের নিজস্ব মানকে তার স্থানীয় মান দিয়ে গুণ করতে হবে।</li>
+                                <li><strong>ধাপ-৩:</strong> গুণফলগুলোর যোগফলই হবে সমতুল্য দশমিক সংখ্যা।</li>
+                            </ol>
+                            <div class="mt-2 p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 font-mono text-xs text-emerald-800 dark:text-emerald-300">
+                                উদাহরণ: (11001.110)<sub>2</sub> = 1×2<sup>4</sup> + 1×2<sup>3</sup> + 0×2<sup>2</sup> + 0×2<sup>1</sup> + 1×2<sup>0</sup> + 1×2<sup>-1</sup> + 1×2<sup>-2</sup> + 0×2<sup>-3</sup> = (25.75)<sub>10</sub>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 3: Binary <-> Octal -->
+                    <div class="base-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 bg-slate-50/50 dark:bg-slate-800/30 hover:border-purple-400">
+                        <div class="flex items-center gap-2.5 text-purple-600 dark:text-purple-400 font-bold text-lg">
+                            <span class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center text-sm">৩</span>
+                            <h3>বাইনারি ↔ অকট্যাল (৩-বিট গ্রুপ নিয়ম)</h3>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                            <p>অকট্যালের বেজ ৮ = ২<sup>৩</sup>, তাই প্রতিটি অকট্যাল অঙ্ককে <strong>৩ বিট</strong> বাইনারি দ্বারা প্রকাশ করা হয় (4-2-1 কোড)।</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li><strong>পূর্ণাংশ:</strong> র‍্যাডিক্স পয়েন্টের বাম দিকে ৩ বিট করে গ্রুপ করতে হবে। বামে কম থাকলে <strong>0</strong> বসিয়ে ৩ বিট পূর্ণ করতে হবে।</li>
+                                <li><strong>ভগ্নাংশ:</strong> র‍্যাডিক্স পয়েন্টের ডান দিকে ৩ বিট করে গ্রুপ করতে হবে। ডানে কম থাকলে <strong>0</strong> বসিয়ে ৩ বিট পূর্ণ করতে হবে।</li>
+                            </ul>
+                            <div class="p-2.5 rounded-lg bg-purple-50 dark:bg-purple-950/40 font-mono text-xs text-purple-800 dark:text-purple-300">
+                                উদাহরণ: (.1111011)<sub>2</sub> → .111 | 101 | 100 → (0.754)<sub>8</sub>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 4: Binary <-> Hex & Octal <-> Hex -->
+                    <div class="base-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 bg-slate-50/50 dark:bg-slate-800/30 hover:border-rose-400">
+                        <div class="flex items-center gap-2.5 text-rose-600 dark:text-rose-400 font-bold text-lg">
+                            <span class="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/50 flex items-center justify-center text-sm">৪</span>
+                            <h3>বাইনারি ↔ হেক্সাডেসিমেল ও অকট্যাল ↔ হেক্সা</h3>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                            <p>হেক্সাডেসিমেলের বেজ ১৬ = ২<sup>৪</sup>, তাই প্রতিটি হেক্সা অঙ্ককে <strong>৪ বিট</strong> বাইনারি দ্বারা প্রকাশ করা হয় (8-4-2-1 কোড)।</p>
+                            <p><strong>অকট্যাল ↔ হেক্সাডেসিমেল:</strong> সরাসরি কোনো শর্টকাট নেই; প্রথমে প্রদত্ত সংখ্যাকে <strong>বাইনারিতে</strong> রূপান্তর করে অতঃপর ৩-বিট বা ৪-বিট গ্রুপ করে কাঙ্ক্ষিত পদ্ধতিতে নিতে হয়।</p>
+                            <div class="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 font-mono text-xs text-rose-800 dark:text-rose-300">
+                                উদাহরণ: (12A)<sub>16</sub> → 0001 0010 1010 → 000 100 101 010 → (452)<sub>8</sub>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             MODULE 4: বাইনারি যোগ ল্যাব (Binary Addition Lab)
+        ====================================================================== -->
+        <section id="tab-addition" class="tab-panel hidden space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 text-xs font-bold mb-1">
+                        ৩য় ক্লাস স্লাইড ল্যাব
+                    </span>
+                    <h2 class="text-2xl font-bold">বাইনারি যোগ (Binary Addition) ও ক্যারি বিশ্লেষক</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">বাইনারি যোগের ৫টি মৌলিক সূত্র এবং বিট-বাই-বিট হাতে থাকা ক্যারি (Carry) হিসাব দেখুন</p>
+                </div>
+
+                <!-- 5 Fundamental Rules of Binary Addition -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div class="base-card p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                        <div class="font-mono font-bold text-base text-indigo-600 dark:text-indigo-400">0 + 0 = 0</div>
+                        <div class="text-xs text-slate-500 mt-1">ক্যারি (Carry): 0</div>
+                    </div>
+                    <div class="base-card p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                        <div class="font-mono font-bold text-base text-indigo-600 dark:text-indigo-400">0 + 1 = 1</div>
+                        <div class="text-xs text-slate-500 mt-1">ক্যারি (Carry): 0</div>
+                    </div>
+                    <div class="base-card p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                        <div class="font-mono font-bold text-base text-indigo-600 dark:text-indigo-400">1 + 0 = 1</div>
+                        <div class="text-xs text-slate-500 mt-1">ক্যারি (Carry): 0</div>
+                    </div>
+                    <div class="base-card p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-center">
+                        <div class="font-mono font-bold text-base text-amber-700 dark:text-amber-300">1 + 1 = 0</div>
+                        <div class="text-xs text-amber-700 dark:text-amber-400 font-semibold mt-1">হাতে থাকবে (Carry): 1</div>
+                    </div>
+                    <div class="base-card col-span-2 sm:col-span-1 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-center">
+                        <div class="font-mono font-bold text-base text-rose-700 dark:text-rose-300">1 + 1 + 1 = 1</div>
+                        <div class="text-xs text-rose-700 dark:text-rose-400 font-semibold mt-1">হাতে থাকবে (Carry): 1</div>
+                    </div>
+                </div>
+
+                <!-- Slide Preset Buttons for Binary Addition -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-slate-500 dark:text-slate-400">স্লাইডের উদাহরণ:</span>
+                    <button onclick="loadBinaryAddPreset('110010', '101010')" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                        উদাহরণ ১: 110010 + 101010
+                    </button>
+                    <button onclick="loadBinaryAddPreset('1010', '1110')" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                        উদাহরণ ২: 1010 (10) + 1110 (14)
+                    </button>
+                    <button onclick="loadBinaryAddPreset('1010.010', '111.111')" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                        উদাহরণ ৩ (ভগ্নাংশ): 1010.010 + 111.111
+                    </button>
+                </div>
+
+                <!-- Binary Inputs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                    <div>
+                        <label for="bin-add-a" class="block text-sm font-bold mb-1.5">প্রথম বাইনারি সংখ্যা (১ম পদ):</label>
+                        <input type="text" id="bin-add-a" value="1010.010" placeholder="যেমন: 1010.010" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="bin-add-b" class="block text-sm font-bold mb-1.5">দ্বিতীয় বাইনারি সংখ্যা (২য় পদ):</label>
+                        <input type="text" id="bin-add-b" value="111.111" placeholder="যেমন: 111.111" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Binary Addition Error Box -->
+                <div id="bin-add-error" class="hidden p-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-medium">
+                    শুধুমাত্র 0, 1 এবং দশমিক বিন্দু (.) ব্যবহার করুন।
+                </div>
+
+                <!-- Visual Bit-by-Bit Addition Grid -->
+                <div id="bin-add-visualizer" class="space-y-4">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             MODULE 5: কুইজ ও অনুশীলন (Interactive Quiz)
+        ====================================================================== -->
+        <section id="tab-quiz" class="tab-panel hidden space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 text-xs font-bold mb-1">
+                            নিজেকে যাচাই করুন
+                        </span>
+                        <h2 class="text-2xl font-bold">বোর্ড ও লেকচার ভিত্তিক MCQ অনুশীলন</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">প্রতিটি প্রশ্নের সঠিক উত্তর নির্বাচন করুন এবং তাৎক্ষণিক ব্যাখ্যা দেখুন</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="px-4 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 font-bold text-indigo-700 dark:text-indigo-300 text-sm">
+                            স্কোর: <span id="quiz-score" class="font-mono text-base">0</span> / <span id="quiz-total" class="font-mono text-base">10</span>
+                        </div>
+                        <button onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-rotate-right"></i> রিসেট
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Questions Container -->
+                <div id="quiz-container" class="space-y-5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <div>
+                <strong>HSC ICT অধ্যায়-৩:</strong> সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস (লেকচার ১, ২ ও ৩ অবলম্বনে নির্মিত)
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Decimal (10) • Binary (2) • Octal (8) • Hexadecimal (16)</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shared Hub Nav Script -->
+    <script src="../js/portal.js"></script>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC & INTERACTIVITY
+    ====================================================================== -->
+    <script>
+        // 1. THEME MANAGEMENT (Light / Dark Mode)
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const htmlEl = document.documentElement;
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('ict-theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlEl.classList.add('dark');
+                themeIcon.className = 'fa-solid fa-sun text-amber-400';
+            } else {
+                htmlEl.classList.remove('dark');
+                themeIcon.className = 'fa-solid fa-moon text-slate-700';
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem('ict-theme', isDark ? 'dark' : 'light');
+            themeIcon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-slate-700';
+        });
+
+        initTheme();
+
+        // Toast Helper
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 border border-slate-700 animate-bounce';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 2600);
+        }
+
+        // 2. TAB NAVIGATION (with URL Hash Deep-Link Support)
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+
+        function activateTab(target, updateHash = true) {
+            const panelEl = document.getElementById(`tab-${target}`);
+            const tabEl = document.querySelector(`.nav-tab[data-tab="${target}"]`);
+            if (!panelEl || !tabEl) return;
+
+            navTabs.forEach(t => {
+                t.classList.remove('active', 'bg-indigo-600', 'text-white', 'shadow-sm');
+                t.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+            });
+            tabEl.classList.add('active', 'bg-indigo-600', 'text-white', 'shadow-sm');
+            tabEl.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+
+            tabPanels.forEach(panel => panel.classList.add('hidden'));
+            panelEl.classList.remove('hidden');
+
+            if (updateHash && history.replaceState) {
+                history.replaceState(null, '', `#${target}`);
+            }
+        }
+
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => activateTab(tab.dataset.tab));
+        });
+
+        // 3. MODULE 1: POSITIONAL WEIGHT EXPLORER & COMPARATIVE TABLE
+        function renderWeightExplorer(type) {
+            const container = document.getElementById('weight-explorer-container');
+            const btnDec = document.getElementById('btn-weight-dec');
+            const btnBin = document.getElementById('btn-weight-bin');
+
+            if (type === 'decimal') {
+                btnDec.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer';
+                btnBin.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer';
+                
+                const cols = [
+                    { power: '10<sup>4</sup>', weight: '10000', digit: '2', tag: 'MSD', tagColor: 'bg-indigo-600 text-white' },
+                    { power: '10<sup>3</sup>', weight: '1000', digit: '3', tag: '', tagColor: '' },
+                    { power: '10<sup>2</sup>', weight: '100', digit: '5', tag: '', tagColor: '' },
+                    { power: '10<sup>1</sup>', weight: '10', digit: '0', tag: '', tagColor: '' },
+                    { power: '10<sup>0</sup>', weight: '1', digit: '1', tag: '', tagColor: '' },
+                    { power: '•', weight: 'Radix', digit: '.', tag: 'দশমিক বিন্দু', tagColor: 'bg-amber-500 text-white' },
+                    { power: '10<sup>-1</sup>', weight: '0.1', digit: '2', tag: '', tagColor: '' },
+                    { power: '10<sup>-2</sup>', weight: '0.01', digit: '3', tag: '', tagColor: '' },
+                    { power: '10<sup>-3</sup>', weight: '0.001', digit: '7', tag: 'LSD', tagColor: 'bg-emerald-600 text-white' }
+                ];
+
+                container.innerHTML = buildWeightTableHTML(cols, 'দশমিক সংখ্যা: (23501.237)<sub>10</sub>');
+            } else {
+                btnBin.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer';
+                btnDec.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer';
+
+                const cols = [
+                    { power: '2<sup>4</sup>', weight: '16', digit: '1', tag: 'MSB', tagColor: 'bg-indigo-600 text-white' },
+                    { power: '2<sup>3</sup>', weight: '8', digit: '1', tag: '', tagColor: '' },
+                    { power: '2<sup>2</sup>', weight: '4', digit: '0', tag: '', tagColor: '' },
+                    { power: '2<sup>1</sup>', weight: '2', digit: '0', tag: '', tagColor: '' },
+                    { power: '2<sup>0</sup>', weight: '1', digit: '1', tag: '', tagColor: '' },
+                    { power: '•', weight: 'Radix', digit: '.', tag: 'বাইনারি বিন্দু', tagColor: 'bg-amber-500 text-white' },
+                    { power: '2<sup>-1</sup>', weight: '0.5', digit: '1', tag: '', tagColor: '' },
+                    { power: '2<sup>-2</sup>', weight: '0.25', digit: '1', tag: '', tagColor: '' },
+                    { power: '2<sup>-3</sup>', weight: '0.125', digit: '0', tag: 'LSB', tagColor: 'bg-emerald-600 text-white' }
+                ];
+
+                container.innerHTML = buildWeightTableHTML(cols, 'বাইনারি সংখ্যা: (11001.110)<sub>2</sub> = (25.75)<sub>10</sub>');
+            }
+        }
+
+        function buildWeightTableHTML(cols, caption) {
+            return `
+                <div class="min-w-[600px] border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                    <div class="bg-slate-100 dark:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+                        ${caption}
+                    </div>
+                    <table class="w-full text-center font-mono">
+                        <tr class="bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                            <th class="py-2 px-3 text-left font-sans">স্থানীয় মান (ঘাত)</th>
+                            ${cols.map(c => `<td class="py-2 px-3 font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">${c.power}</td>`).join('')}
+                        </tr>
+                        <tr class="text-xs text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                            <th class="py-2 px-3 text-left font-sans">মান (Weight)</th>
+                            ${cols.map(c => `<td class="py-2 px-3 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">${c.weight}</td>`).join('')}
+                        </tr>
+                        <tr class="text-xl font-bold bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
+                            <th class="py-3 px-3 text-left font-sans text-xs text-slate-500">অঙ্ক / বিট</th>
+                            ${cols.map(c => `<td class="py-3 px-3 ${c.digit === '.' ? 'text-amber-500' : ''} hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">${c.digit}</td>`).join('')}
+                        </tr>
+                        <tr class="bg-slate-50 dark:bg-slate-800/40 text-xs">
+                            <th class="py-2 px-3 text-left font-sans text-slate-500">অবস্থান নির্দেশক</th>
+                            ${cols.map(c => `<td class="py-2 px-2">${c.tag ? `<span class="px-2 py-0.5 rounded-md font-sans font-bold text-[11px] ${c.tagColor}">${c.tag}</span>` : '-'}</td>`).join('')}
+                        </tr>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Populate Comparative Table (0 - 15)
+        function populateComparativeTable(filter = '') {
+            const tbody = document.getElementById('comparative-table-body');
+            const query = filter.trim().toUpperCase();
+            let rows = '';
+
+            for (let i = 0; i <= 15; i++) {
+                const dec = i.toString(10);
+                const bin4 = i.toString(2).padStart(4, '0');
+                const bin3 = i <= 7 ? i.toString(2).padStart(3, '0') : '-';
+                const oct = i.toString(8);
+                const hex = i.toString(16).toUpperCase();
+
+                if (query && !dec.includes(query) && !bin4.includes(query) && !oct.includes(query) && !hex.includes(query)) {
+                    continue;
+                }
+
+                rows += `
+                    <tr class="hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 transition cursor-default">
+                        <td class="py-2.5 px-4 font-bold text-slate-800 dark:text-slate-100">${dec}</td>
+                        <td class="py-2.5 px-4 text-emerald-600 dark:text-emerald-400 font-semibold">${bin4}</td>
+                        <td class="py-2.5 px-4 text-purple-600 dark:text-purple-400">${bin3}</td>
+                        <td class="py-2.5 px-4 text-slate-700 dark:text-slate-300">${oct}</td>
+                        <td class="py-2.5 px-4 font-bold text-rose-600 dark:text-rose-400">${hex}</td>
+                    </tr>
+                `;
+            }
+
+            tbody.innerHTML = rows || `<tr><td colspan="5" class="py-6 text-slate-400 font-sans">কোনো মিল পাওয়া যায়নি</td></tr>`;
+        }
+
+        document.getElementById('table-search').addEventListener('input', (e) => {
+            populateComparativeTable(e.target.value);
+        });
+
+        renderWeightExplorer('decimal');
+        populateComparativeTable();
+
+        // 4. MODULE 2: STEP-BY-STEP NUMBER SYSTEM CONVERTER
+        const convInput = document.getElementById('conv-input');
+        const convFrom = document.getElementById('conv-from');
+        const convTo = document.getElementById('conv-to');
+        const convError = document.getElementById('conv-error');
+        const convErrorText = document.getElementById('conv-error-text');
+        const convFinalOutput = document.getElementById('conv-final-output');
+        const convStepsContainer = document.getElementById('conv-steps-container');
+
+        const HEX_CHARS = '0123456789ABCDEF';
+
+        function loadPreset(val, from, to) {
+            convInput.value = val;
+            convFrom.value = from;
+            convTo.value = to;
+            runConversion();
+            showToast(`উদাহরণ লোড করা হয়েছে: (${val})${from}`);
+        }
+
+        function swapBases() {
+            const temp = convFrom.value;
+            convFrom.value = convTo.value;
+            convTo.value = temp;
+            runConversion();
+        }
+
+        function copyConversionResult() {
+            const text = convFinalOutput.innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('ফলাফল ক্লিপবোর্ডে কপি করা হয়েছে!');
+        }
+
+        function validateInput(str, base) {
+            if (!str) return 'অনুগ্রহ করে একটি সংখ্যা লিখুন।';
+            if ((str.match(/\./g) || []).length > 1) return 'একাধিক দশমিক/র‍্যাডিক্স বিন্দু (.) ব্যবহার করা যাবে না।';
+            if (str === '.') return 'সঠিক সংখ্যা লিখুন।';
+
+            const validChars = HEX_CHARS.slice(0, base) + '.';
+            for (let ch of str) {
+                if (!validChars.includes(ch)) {
+                    const baseNames = { 2: 'বাইনারি (0-1)', 8: 'অকট্যাল (0-7)', 10: 'দশমিক (0-9)', 16: 'হেক্সাডেসিমেল (0-9, A-F)' };
+                    return `অবৈধ অঙ্ক '${ch}'! ${baseNames[base]} পদ্ধতিতে শুধুমাত্র অনুমোদিত অঙ্ক ব্যবহার করুন।`;
+                }
+            }
+            return null;
+        }
+
+        function runConversion() {
+            let raw = convInput.value.trim().toUpperCase();
+            const fromBase = parseInt(convFrom.value);
+            const toBase = parseInt(convTo.value);
+
+            const err = validateInput(raw, fromBase);
+            if (err) {
+                convError.classList.remove('hidden');
+                convErrorText.textContent = err;
+                convFinalOutput.innerHTML = 'সঠিক ইনপুট দিন';
+                convStepsContainer.innerHTML = '';
+                return;
+            }
+            convError.classList.add('hidden');
+
+            if (raw.startsWith('.')) raw = '0' + raw;
+            if (raw.endsWith('.')) raw = raw + '0';
+
+            const parts = raw.split('.');
+            const intStr = parts[0];
+            const fracStr = parts[1] || '';
+
+            if (fromBase === toBase) {
+                convFinalOutput.innerHTML = `(${raw})<sub>${fromBase}</sub> = (${raw})<sub>${toBase}</sub>`;
+                convStepsContainer.innerHTML = `
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm">
+                        প্রদত্ত এবং কাঙ্ক্ষিত সংখ্যা পদ্ধতির বেজ একই (<strong>${fromBase}</strong>), তাই মানের কোনো পরিবর্তন হবে না।
+                    </div>
+                `;
+                return;
+            }
+
+            let stepsHTML = '';
+            let finalResultStr = '';
+
+            if (fromBase === 10) {
+                const intRes = convertDecIntToBase(parseInt(intStr, 10), toBase);
+                let fracRes = { result: '', html: '' };
+                if (fracStr.length > 0 && parseInt(fracStr, 10) > 0) {
+                    fracRes = convertDecFracToBase(parseFloat('0.' + fracStr), toBase);
+                }
+                finalResultStr = fracRes.result ? `${intRes.result}.${fracRes.result}` : intRes.result;
+                stepsHTML += `<div class="grid grid-cols-1 ${fracRes.html ? 'lg:grid-cols-2' : ''} gap-6">${intRes.html}${fracRes.html}</div>`;
+            } else if (toBase === 10) {
+                const res = convertBaseToDec(intStr, fracStr, fromBase);
+                finalResultStr = res.result;
+                stepsHTML += res.html;
+            } else if (fromBase === 2 || toBase === 2) {
+                const res = convertBinaryGroup(intStr, fracStr, fromBase, toBase);
+                finalResultStr = res.result;
+                stepsHTML += res.html;
+            } else {
+                const step1 = convertBinaryGroup(intStr, fracStr, fromBase, 2);
+                const binParts = step1.result.split('.');
+                const step2 = convertBinaryGroup(binParts[0], binParts[1] || '', 2, toBase);
+                finalResultStr = step2.result;
+
+                stepsHTML += `
+                    <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-sm text-indigo-900 dark:text-indigo-200">
+                        <strong>নিয়ম:</strong> অকট্যাল ও হেক্সাডেসিমেল পদ্ধতির পারস্পরিক রূপান্তরের জন্য <strong>বাইনারি পদ্ধতির মধ্যস্থতা</strong> সবচেয়ে সহজ। প্রথমে প্রদত্ত সংখ্যাকে বাইনারিতে এবং পরবর্তীতে বাইনারি থেকে কাঙ্ক্ষিত পদ্ধতিতে রূপান্তর করা হলো:
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-bold text-base mb-2 text-indigo-600 dark:text-indigo-400">১ম ধাপ: (${raw})<sub>${fromBase}</sub> কে বাইনারিতে রূপান্তর</h4>
+                            ${step1.html}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-base mb-2 text-emerald-600 dark:text-emerald-400">২য় ধাপ: প্রাপ্ত বাইনারি (${step1.result})<sub>2</sub> কে বেজ-${toBase} এ রূপান্তর</h4>
+                            ${step2.html}
+                        </div>
+                    </div>
+                `;
+            }
+
+            convFinalOutput.innerHTML = `(${raw})<sub>${fromBase}</sub> = (${finalResultStr})<sub>${toBase}</sub>`;
+            convStepsContainer.innerHTML = stepsHTML;
+        }
+
+        function convertDecIntToBase(num, base) {
+            if (num === 0) {
+                return {
+                    result: '0',
+                    html: `<div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 font-mono text-sm">পূর্ণাংশ 0 এর মান সব পদ্ধতিতেই 0।</div>`
+                };
+            }
+
+            let rows = [];
+            let current = num;
+            while (current > 0) {
+                const q = Math.floor(current / base);
+                const rem = current % base;
+                const remSymbol = HEX_CHARS[rem];
+                rows.push({ dividend: current, quotient: q, rem, remSymbol });
+                current = q;
+            }
+
+            const result = rows.map(r => r.remSymbol).reverse().join('');
+
+            let tableRows = rows.map((r, idx) => {
+                let badge = '';
+                if (idx === 0) badge = '<span class="ml-2 px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">LSB</span>';
+                if (idx === rows.length - 1) badge = '<span class="ml-2 px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">MSB</span>';
+
+                const remDisplay = (base === 16 && r.rem >= 10) ? `${r.rem} (${r.remSymbol})` : r.remSymbol;
+
+                return `
+                    <tr class="border-b border-slate-200 dark:border-slate-700 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition">
+                        <td class="py-2 px-3 font-bold text-indigo-600 dark:text-indigo-400 border-r border-slate-200 dark:border-slate-700">${base}</td>
+                        <td class="py-2 px-3 font-bold border-r border-slate-200 dark:border-slate-700">${r.dividend}</td>
+                        <td class="py-2 px-3 text-slate-600 dark:text-slate-300 border-r border-slate-200 dark:border-slate-700">${r.quotient}</td>
+                        <td class="py-2 px-3 font-bold text-rose-600 dark:text-rose-400">${remDisplay}${badge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            tableRows += `
+                <tr>
+                    <td class="py-2 px-3 border-r border-slate-200 dark:border-slate-700 text-slate-400">-</td>
+                    <td class="py-2 px-3 font-bold border-r border-slate-200 dark:border-slate-700">0</td>
+                    <td class="py-2 px-3 border-r border-slate-200 dark:border-slate-700 text-slate-400">সমাপ্ত</td>
+                    <td class="py-2 px-3 text-xs font-sans text-indigo-600 dark:text-indigo-400 font-bold">↑ নিচ থেকে উপরে (MSB → LSB)</td>
+                </tr>
+            `;
+
+            const html = `
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 space-y-3 hover-card-fx">
+                    <h4 class="font-bold text-base text-slate-800 dark:text-slate-100">পূর্ণাংশের ক্ষেত্রে: (${num})<sub>10</sub> কে ${base} দ্বারা ভাগ</h4>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+                        <table class="w-full text-center font-mono text-sm">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-xs font-sans">
+                                <tr>
+                                    <th class="py-2 px-3 border-r border-slate-200 dark:border-slate-700">বেজ</th>
+                                    <th class="py-2 px-3 border-r border-slate-200 dark:border-slate-700">ভাজ্য</th>
+                                    <th class="py-2 px-3 border-r border-slate-200 dark:border-slate-700">ভাগফল</th>
+                                    <th class="py-2 px-3">ভাগশেষ (সংরক্ষিত)</th>
+                                </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        ∴ (${num})<sub>10</sub> = (${result})<sub>${base}</sub>
+                    </div>
+                </div>
+            `;
+
+            return { result, html };
+        }
+
+        function convertDecFracToBase(frac, base) {
+            let rows = [];
+            let current = frac;
+            let maxSteps = 6;
+            let count = 0;
+
+            while (current > 1e-9 && count < maxSteps) {
+                const product = +(current * base).toPrecision(10);
+                const intPart = Math.floor(product);
+                const newFrac = +(product - intPart).toPrecision(10);
+                const intSymbol = HEX_CHARS[intPart];
+
+                rows.push({
+                    startFrac: current.toString().replace(/^0/, ''),
+                    intPart,
+                    intSymbol,
+                    remFrac: newFrac === 0 ? '.00' : newFrac.toString().replace(/^0/, '')
+                });
+
+                current = newFrac;
+                count++;
+            }
+
+            const isRecurring = current > 1e-9;
+            const digits = rows.map(r => r.intSymbol).join('');
+            const result = isRecurring ? digits + '...' : digits;
+
+            const tableRows = rows.map(r => {
+                const intDisplay = (base === 16 && r.intPart >= 10) ? `(${r.intSymbol}) ${r.intPart}` : r.intSymbol;
+                return `
+                    <tr class="border-b border-slate-200 dark:border-slate-700 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 transition">
+                        <td class="py-2 px-3 font-bold text-emerald-600 dark:text-emerald-400 border-r border-slate-200 dark:border-slate-700">${intDisplay}</td>
+                        <td class="py-2 px-3">${r.startFrac} × ${base} = <span class="font-bold text-indigo-600 dark:text-indigo-400">${r.intPart}${r.remFrac}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            const html = `
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 space-y-3 hover-card-fx">
+                    <h4 class="font-bold text-base text-slate-800 dark:text-slate-100">ভগ্নাংশের ক্ষেত্রে: (${frac})<sub>10</sub> কে ${base} দ্বারা গুণ</h4>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+                        <table class="w-full text-center font-mono text-sm">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-xs font-sans">
+                                <tr>
+                                    <th class="py-2 px-3 border-r border-slate-200 dark:border-slate-700">পূর্ণাংশ (↓ উপর থেকে নিচে)</th>
+                                    <th class="py-2 px-3">ভগ্নাংশ × বেজ (${base})</th>
+                                </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    </div>
+                    <div class="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        ∴ (${frac})<sub>10</sub> = (0.${result})<sub>${base}</sub>
+                    </div>
+                </div>
+            `;
+
+            return { result, html };
+        }
+
+        function convertBaseToDec(intStr, fracStr, base) {
+            let terms = [];
+            let values = [];
+            let total = 0;
+
+            const intLen = intStr.length;
+            for (let i = 0; i < intLen; i++) {
+                const ch = intStr[i];
+                const digitVal = HEX_CHARS.indexOf(ch);
+                const power = intLen - 1 - i;
+                const termVal = digitVal * Math.pow(base, power);
+                total += termVal;
+
+                const label = (base === 16 && digitVal >= 10) ? `${ch}(${digitVal})` : ch;
+                terms.push(`${label}×${base}<sup>${power}</sup>`);
+                values.push(termVal);
+            }
+
+            for (let i = 0; i < fracStr.length; i++) {
+                const ch = fracStr[i];
+                const digitVal = HEX_CHARS.indexOf(ch);
+                const power = -(i + 1);
+                const termVal = digitVal * Math.pow(base, power);
+                total += termVal;
+
+                const label = (base === 16 && digitVal >= 10) ? `${ch}(${digitVal})` : ch;
+                terms.push(`${label}×${base}<sup>${power}</sup>`);
+                values.push(Number(termVal.toFixed(6)));
+            }
+
+            total = Number(total.toFixed(6));
+
+            const html = `
+                <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 space-y-3 hover-card-fx">
+                    <h4 class="font-bold text-base">স্থানীয় মানের গুণফলের সমষ্টি নির্ণয় (Base ${base} → Base 10):</h4>
+                    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-sm sm:text-base space-y-2 overflow-x-auto">
+                        <div>= ${terms.join(' + ')}</div>
+                        <div>= ${values.join(' + ')}</div>
+                        <div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">= (${total})<sub>10</sub></div>
+                    </div>
+                </div>
+            `;
+
+            return { result: total.toString(), html };
+        }
+
+        function convertBinaryGroup(intStr, fracStr, fromBase, toBase) {
+            const bitSize = (fromBase === 8 || toBase === 8) ? 3 : 4;
+            const targetName = bitSize === 3 ? 'অকট্যাল (৩-বিট)' : 'হেক্সাডেসিমেল (৪-বিট)';
+
+            if (fromBase === 2) {
+                const padIntLen = Math.ceil(intStr.length / bitSize) * bitSize;
+                const paddedInt = intStr.padStart(padIntLen, '0');
+                const intGroups = paddedInt.match(new RegExp(`.{1,${bitSize}}`, 'g')) || [];
+                const intDigits = intGroups.map(g => HEX_CHARS[parseInt(g, 2)]);
+
+                let fracGroups = [];
+                let fracDigits = [];
+                if (fracStr.length > 0) {
+                    const padFracLen = Math.ceil(fracStr.length / bitSize) * bitSize;
+                    const paddedFrac = fracStr.padEnd(padFracLen, '0');
+                    fracGroups = paddedFrac.match(new RegExp(`.{1,${bitSize}}`, 'g')) || [];
+                    fracDigits = fracGroups.map(g => HEX_CHARS[parseInt(g, 2)]);
+                }
+
+                let resInt = intDigits.join('').replace(/^0+(?=\d|[A-F])/, '');
+                if (!resInt) resInt = '0';
+                const resFrac = fracDigits.join('');
+                const result = resFrac ? `${resInt}.${resFrac}` : resInt;
+
+                const html = `
+                    <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 space-y-4">
+                        <div class="text-sm text-slate-600 dark:text-slate-300">
+                            র‍্যাডিক্স পয়েন্টের বামে (পূর্ণাংশে) <strong>ডান থেকে বামে</strong> এবং ডানে (ভগ্নাংশে) <strong>বাম থেকে ডানে</strong> ${bitSize} বিট করে গ্রুপ করে সমতুল্য ${targetName} মান বসানো হলো:
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 font-mono">
+                            ${intGroups.map((g, i) => `
+                                <div class="base-card flex flex-col items-center bg-white dark:bg-slate-900 px-3.5 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800 shadow-sm">
+                                    <span class="text-sm font-bold text-slate-700 dark:text-slate-200 tracking-widest">${g}</span>
+                                    <i class="fa-solid fa-arrow-down text-xs text-slate-400 my-1"></i>
+                                    <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400">${intDigits[i]}</span>
+                                </div>
+                            `).join('')}
+                            ${fracGroups.length > 0 ? `<div class="text-2xl font-bold text-amber-500 px-1">.</div>` : ''}
+                            ${fracGroups.map((g, i) => `
+                                <div class="base-card flex flex-col items-center bg-white dark:bg-slate-900 px-3.5 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800 shadow-sm">
+                                    <span class="text-sm font-bold text-slate-700 dark:text-slate-200 tracking-widest">${g}</span>
+                                    <i class="fa-solid fa-arrow-down text-xs text-slate-400 my-1"></i>
+                                    <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${fracDigits[i]}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                return { result, html };
+            } else {
+                const intChars = intStr.split('');
+                const intBits = intChars.map(c => HEX_CHARS.indexOf(c).toString(2).padStart(bitSize, '0'));
+                const fracChars = fracStr ? fracStr.split('') : [];
+                const fracBits = fracChars.map(c => HEX_CHARS.indexOf(c).toString(2).padStart(bitSize, '0'));
+
+                let resInt = intBits.join('').replace(/^0+(?=[01])/, '');
+                if (!resInt) resInt = '0';
+                const resFrac = fracBits.join('');
+                const result = resFrac ? `${resInt}.${resFrac}` : resInt;
+
+                const html = `
+                    <div class="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 space-y-4">
+                        <div class="text-sm text-slate-600 dark:text-slate-300">
+                            প্রতিটি অঙ্ককে তার সমতুল্য <strong>${bitSize} বিট</strong> বাইনারি মানে রূপান্তর করা হলো:
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 font-mono">
+                            ${intChars.map((c, i) => `
+                                <div class="base-card flex flex-col items-center bg-white dark:bg-slate-900 px-3.5 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800 shadow-sm">
+                                    <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400">${c}</span>
+                                    <i class="fa-solid fa-arrow-down text-xs text-slate-400 my-1"></i>
+                                    <span class="text-sm font-bold text-slate-700 dark:text-slate-200 tracking-widest">${intBits[i]}</span>
+                                </div>
+                            `).join('')}
+                            ${fracChars.length > 0 ? `<div class="text-2xl font-bold text-amber-500 px-1">.</div>` : ''}
+                            ${fracChars.map((c, i) => `
+                                <div class="base-card flex flex-col items-center bg-white dark:bg-slate-900 px-3.5 py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800 shadow-sm">
+                                    <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${c}</span>
+                                    <i class="fa-solid fa-arrow-down text-xs text-slate-400 my-1"></i>
+                                    <span class="text-sm font-bold text-slate-700 dark:text-slate-200 tracking-widest">${fracBits[i]}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                return { result, html };
+            }
+        }
+
+        convInput.addEventListener('input', runConversion);
+        convFrom.addEventListener('change', runConversion);
+        convTo.addEventListener('change', runConversion);
+        runConversion();
+
+        // 5. MODULE 4: BINARY ADDITION LAB
+        const binAddA = document.getElementById('bin-add-a');
+        const binAddB = document.getElementById('bin-add-b');
+        const binAddError = document.getElementById('bin-add-error');
+        const binAddVisualizer = document.getElementById('bin-add-visualizer');
+
+        function loadBinaryAddPreset(a, b) {
+            binAddA.value = a;
+            binAddB.value = b;
+            runBinaryAddition();
+            showToast(`বাইনারি যোগ লোড হয়েছে: ${a} + ${b}`);
+        }
+
+        function runBinaryAddition() {
+            let a = binAddA.value.trim();
+            let b = binAddB.value.trim();
+
+            if (!/^[01]+(\.[01]+)?$/.test(a) || !/^[01]+(\.[01]+)?$/.test(b)) {
+                binAddError.classList.remove('hidden');
+                binAddVisualizer.innerHTML = '';
+                return;
+            }
+            binAddError.classList.add('hidden');
+
+            const [aInt, aFrac = ''] = a.split('.');
+            const [bInt, bFrac = ''] = b.split('.');
+
+            const maxInt = Math.max(aInt.length, bInt.length);
+            const maxFrac = Math.max(aFrac.length, bFrac.length);
+
+            const padAInt = aInt.padStart(maxInt, '0');
+            const padBInt = bInt.padStart(maxInt, '0');
+            const padAFrac = aFrac.padEnd(maxFrac, '0');
+            const padBFrac = bFrac.padEnd(maxFrac, '0');
+
+            const digitsA = (padAInt + padAFrac).split('').map(Number);
+            const digitsB = (padBInt + padBFrac).split('').map(Number);
+            const len = digitsA.length;
+
+            let carries = new Array(len + 1).fill(0);
+            let sumDigits = new Array(len).fill(0);
+
+            for (let i = len - 1; i >= 0; i--) {
+                const total = digitsA[i] + digitsB[i] + carries[i + 1];
+                sumDigits[i] = total % 2;
+                carries[i] = Math.floor(total / 2);
+            }
+
+            const hasExtraCarry = carries[0] === 1;
+
+            const decA = parseInt(padAInt, 2) + (padAFrac ? parseInt(padAFrac, 2) / Math.pow(2, maxFrac) : 0);
+            const decB = parseInt(padBInt, 2) + (padBFrac ? parseInt(padBFrac, 2) / Math.pow(2, maxFrac) : 0);
+            const decSum = decA + decB;
+
+            const finalBinInt = (hasExtraCarry ? '1' : '') + sumDigits.slice(0, maxInt).join('');
+            const finalBinFrac = maxFrac > 0 ? '.' + sumDigits.slice(maxInt).join('') : '';
+            const finalBinStr = finalBinInt + finalBinFrac;
+
+            let carryCells = `<td class="p-2 text-left font-sans text-xs font-bold text-amber-600 dark:text-amber-400">ক্যারি (Carry)</td>`;
+            let rowACells = `<td class="p-2 text-left font-sans text-xs font-bold text-slate-500">১ম সংখ্যা</td>`;
+            let rowBCells = `<td class="p-2 text-left font-sans text-xs font-bold text-slate-500">২য় সংখ্যা (+)</td>`;
+            let sumCells = `<td class="p-2 text-left font-sans text-xs font-bold text-emerald-600 dark:text-emerald-400">যোগফল (Sum)</td>`;
+
+            carryCells += `<td class="p-2 font-bold text-amber-500">${hasExtraCarry ? '1' : ''}</td>`;
+            rowACells += `<td class="p-2 text-slate-300 dark:text-slate-700">0</td>`;
+            rowBCells += `<td class="p-2 text-slate-300 dark:text-slate-700">0</td>`;
+            sumCells += `<td class="p-2 font-bold text-emerald-600 dark:text-emerald-400">${hasExtraCarry ? '1' : ''}</td>`;
+
+            for (let i = 0; i < len; i++) {
+                if (maxFrac > 0 && i === maxInt) {
+                    carryCells += `<td class="p-2 text-amber-500 font-bold">•</td>`;
+                    rowACells += `<td class="p-2 text-amber-500 font-bold">.</td>`;
+                    rowBCells += `<td class="p-2 text-amber-500 font-bold">.</td>`;
+                    sumCells += `<td class="p-2 text-amber-500 font-bold">.</td>`;
+                }
+                const cVal = carries[i + 1];
+                carryCells += `<td class="p-2 text-xs font-bold ${cVal ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 rounded' : 'text-slate-300 dark:text-slate-700'}">${cVal || '0'}</td>`;
+                rowACells += `<td class="p-2 font-bold">${digitsA[i]}</td>`;
+                rowBCells += `<td class="p-2 font-bold">${digitsB[i]}</td>`;
+                sumCells += `<td class="p-2 font-bold text-emerald-600 dark:text-emerald-400">${sumDigits[i]}</td>`;
+            }
+
+            binAddVisualizer.innerHTML = `
+                <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 hover-card-fx">
+                    <table class="w-full text-center font-mono text-lg">
+                        <tr class="border-b border-dashed border-slate-200 dark:border-slate-800">${carryCells}</tr>
+                        <tr>${rowACells}</tr>
+                        <tr class="border-b-2 border-slate-800 dark:border-slate-200">${rowBCells}</tr>
+                        <tr class="bg-emerald-50/50 dark:bg-emerald-950/20 text-xl">${sumCells}</tr>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-emerald-600 text-white font-mono hover-card-fx">
+                        <div class="text-xs font-sans text-emerald-100 mb-1">বাইনারি যোগফল:</div>
+                        <div class="text-xl sm:text-2xl font-bold">(${finalBinStr})<sub>2</sub></div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm flex flex-col justify-center hover-card-fx">
+                        <div class="text-xs font-sans text-slate-500 dark:text-slate-400 mb-1">দশমিক মান যাচাই (Weight Verification):</div>
+                        <div class="font-bold text-slate-800 dark:text-slate-100">(${decA})<sub>10</sub> + (${decB})<sub>10</sub> = (${decSum})<sub>10</sub></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        binAddA.addEventListener('input', runBinaryAddition);
+        binAddB.addEventListener('input', runBinaryAddition);
+        runBinaryAddition();
+
+        // 6. MODULE 5: INTERACTIVE QUIZ
+        const quizQuestions = [
+            {
+                q: '১. নিচের কোনটি নন-পজিশনাল (অস্থানিক) সংখ্যা পদ্ধতির উদাহরণ?',
+                options: ['বাইনারি সংখ্যা পদ্ধতি', 'প্রাচীন হায়ারোগ্লিফিক্স সংখ্যা পদ্ধতি', 'অকট্যাল সংখ্যা পদ্ধতি', 'হেক্সাডেসিমেল সংখ্যা পদ্ধতি'],
+                ans: 1,
+                exp: 'প্রাচীন হায়ারোগ্লিফিক্স সংখ্যা পদ্ধতির কোনো স্থানীয় মান থাকে না, শুধুমাত্র নিজস্ব মান থাকে।'
+            },
+            {
+                q: '২. অকট্যাল সংখ্যা পদ্ধতির বেজ (Base) বা ভিত্তি কত?',
+                options: ['২', '৮', '১০', '১৬'],
+                ans: 1,
+                exp: 'অকট্যাল সংখ্যা পদ্ধতিতে ০ থেকে ৭ পর্যন্ত মোট ৮টি মৌলিক অঙ্ক ব্যবহৃত হয়, তাই এর বেজ ৮।'
+            },
+            {
+                q: '৩. (17)₈ এর পরের অকট্যাল সংখ্যাটি কত?',
+                options: ['(18)₈', '(19)₈', '(20)₈', '(10)₈'],
+                ans: 2,
+                exp: 'অকট্যালে ৭-এর পরের অঙ্ক নেই। তাই (17)₈ এর সাথে ১ যোগ করলে (20)₈ হয়।'
+            },
+            {
+                q: '৪. হেক্সাডেসিমেল সংখ্যা পদ্ধতিতে "D" এর সমতুল্য দশমিক মান কত?',
+                options: ['১১', '১২', '১৩', '১৪'],
+                ans: 2,
+                exp: 'হেক্সাডেসিমেলে A=10, B=11, C=12, D=13, E=14 এবং F=15।'
+            },
+            {
+                q: '৫. বাইনারি সংখ্যাকে অকট্যালে রূপান্তরের জন্য কয়টি করে বিট নিয়ে গ্রুপ করতে হয়?',
+                options: ['২টি', '৩টি', '৪টি', '৮টি'],
+                ans: 1,
+                exp: 'অকট্যালের বেজ ৮ = ২³, তাই প্রতিটি অকট্যাল অঙ্ককে ৩ বিট বাইনারি দ্বারা প্রকাশ করা হয়।'
+            },
+            {
+                q: '৬. (12A)₁₆ এর সমতুল্য অকট্যাল মান কোনটি? (স্লাইড উদাহরণ)',
+                options: ['(452)₈', '(254)₈', '(57)₈', '(352)₈'],
+                ans: 0,
+                exp: '(12A)₁₆ = 0001 0010 1010 → ৩ বিট করে সাজালে 000 100 101 010 = (452)₈।'
+            },
+            {
+                q: '৭. বাইনারি যোগের ক্ষেত্রে 1 + 1 + 1 = কত?',
+                options: ['যোগফল 0, ক্যারি 1', 'যোগফল 1, ক্যারি 0', 'যোগফল 1, ক্যারি 1', 'যোগফল 3, ক্যারি 0'],
+                ans: 2,
+                exp: 'বাইনারিতে 1 + 1 + 1 = (11)₂, অর্থাৎ যোগফল 1 এবং হাতে থাকা ক্যারি 1।'
+            },
+            {
+                q: '৮. একটি সংখ্যার সবচেয়ে বামের সর্বোচ্চ স্থানীয় মানের অঙ্কটিকে কী বলা হয়?',
+                options: ['LSD / LSB', 'MSD / MSB', 'Radix Point', 'Base'],
+                ans: 1,
+                exp: 'সবচেয়ে বামের অঙ্ক বা বিটকে Most Significant Digit (MSD) বা Most Significant Bit (MSB) বলে।'
+            },
+            {
+                q: '৯. (11001.110)₂ এর সমতুল্য দশমিক মান কত?',
+                options: ['(25.75)₁₀', '(24.50)₁₀', '(27.25)₁₀', '(25.25)₁₀'],
+                ans: 0,
+                exp: '16 + 8 + 0 + 0 + 1 + 0.5 + 0.25 = (25.75)₁₀।'
+            },
+            {
+                q: '১০. দশমিক ভগ্নাংশকে অন্য সংখ্যা পদ্ধতিতে রূপান্তরের সময় প্রাপ্ত পূর্ণাংশগুলো কীভাবে সাজাতে হয়?',
+                options: ['নিচ থেকে উপরে', 'উপর থেকে নিচে', 'ডান থেকে বামে', 'যেকোনোভাবে'],
+                ans: 1,
+                exp: 'ভগ্নাংশের ক্ষেত্রে গুণফলের পূর্ণাংশগুলোকে র‍্যাডিক্স পয়েন্টের পরে উপর থেকে নিচে সাজিয়ে লিখতে হয়।'
+            }
+        ];
+
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            document.getElementById('quiz-total').textContent = quizQuestions.length;
+
+            container.innerHTML = quizQuestions.map((item, qIdx) => {
+                const chosen = userAnswers[qIdx];
+                const isAnswered = chosen !== null;
+
+                return `
+                    <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 space-y-3 hover-card-fx">
+                        <h3 class="font-bold text-base sm:text-lg text-slate-800 dark:text-slate-100">${item.q}</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${item.options.map((opt, oIdx) => {
+                                let btnStyle = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 cursor-pointer';
+                                let icon = '';
+
+                                if (isAnswered) {
+                                    if (oIdx === item.ans) {
+                                        btnStyle = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold';
+                                        icon = '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
+                                    } else if (oIdx === chosen) {
+                                        btnStyle = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-200';
+                                        icon = '<i class="fa-solid fa-circle-xmark text-rose-500"></i>';
+                                    } else {
+                                        btnStyle = 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 opacity-60';
+                                    }
+                                }
+
+                                return `
+                                    <button onclick="selectQuizOption(${qIdx}, ${oIdx})" ${isAnswered ? 'disabled' : ''} class="w-full text-left px-4 py-3 rounded-xl border text-sm transition flex items-center justify-between gap-2 ${btnStyle}">
+                                        <span>${opt}</span>
+                                        ${icon}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${isAnswered ? `
+                            <div class="p-3 rounded-xl text-xs sm:text-sm ${chosen === item.ans ? 'bg-emerald-100/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300' : 'bg-amber-100/70 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'}">
+                                <strong>ব্যাখ্যা:</strong> ${item.exp}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectQuizOption(qIdx, oIdx) {
+            if (userAnswers[qIdx] !== null) return;
+            userAnswers[qIdx] = oIdx;
+
+            const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].ans ? 1 : 0), 0);
+            document.getElementById('quiz-score').textContent = score;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            document.getElementById('quiz-score').textContent = '0';
+            renderQuiz();
+            showToast('কুইজ পুনরায় শুরু হয়েছে!');
+        }
+
+        renderQuiz();
+
+        // Deep-link via URL hash (#basics, #converter, #rules, #addition, #quiz)
+        const initialHash = window.location.hash.replace('#', '');
+        if (['basics', 'converter', 'rules', 'addition', 'quiz'].includes(initialHash)) {
+            activateTab(initialHash, false);
+        }
+    </script>
+</body>
+</html>

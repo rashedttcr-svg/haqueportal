@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>বাইনারি থেকে অকটালে রূপান্তর (Binary to Octal Conversion)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Fredoka:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Shared Hub Styles -->
+  <link rel="stylesheet" href="../css/portal.css">
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-light: #cbd5e1;
+      --border-dark: #1e293b;
+      --chalk-bg: #333537;
+      --chalk-dark: #252729;
+      --wood-frame: #9e7346;
+      --wood-dark: #6b4c2b;
+      --chalk-gold: #edd382;
+      --chalk-cyan: #5bc0eb;
+      --chalk-pink: #f497a9;
+      --chalk-green: #8ce09b;
+      --chalk-white: #f8fafc;
+      --table-orange: #e8772e;
+      --table-orange-light: #fff3eb;
+      --table-orange-border: #c25917;
+      --accent-blue: #1d70b8;
+      --success-bg: #dcfce7;
+      --success-border: #16a34a;
+      --success-text: #15803d;
+      --error-bg: #fee2e2;
+      --error-border: #dc2626;
+      --error-text: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 16px 32px;
+    }
+
+    .slide-header-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-light);
+      border-top: 6px solid var(--table-orange);
+      border-radius: 18px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .slide-header-card:hover { box-shadow: 0 14px 32px rgba(232, 119, 46, 0.14); }
+
+    .top-bar-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
+    }
+
+    .badge-ict {
+      display: inline-flex; align-items: center; gap: 6px; background: #fff7ed; color: #c2410c;
+      border: 1px solid #fdba74; font-size: 0.9rem; font-weight: 700; padding: 4px 14px; border-radius: 999px;
+    }
+
+    .slide-main-title {
+      text-align: center; font-size: clamp(1.65rem, 3.4vw, 2.35rem); font-weight: 800; color: #0f172a;
+      text-decoration: underline; text-decoration-color: var(--table-orange); text-underline-offset: 8px;
+      text-decoration-thickness: 3px; margin-bottom: 20px;
+    }
+
+    .rules-checklist { display: flex; flex-direction: column; gap: 12px; }
+    .rule-item {
+      display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px; border-radius: 14px;
+      background: #f8fafc; border: 2px solid #e2e8f0; cursor: pointer; transition: all 0.22s ease;
+    }
+    .rule-item:hover { border-color: var(--table-orange); background: #fffaf5; transform: translateX(4px); }
+    .rule-item.active-rule { border-color: var(--table-orange); background: var(--table-orange-light); box-shadow: 0 4px 12px rgba(232, 119, 46, 0.14); }
+
+    .rule-checkbox {
+      width: 24px; height: 24px; min-width: 24px; border: 2.5px solid #0f172a; border-radius: 5px;
+      background: #ffffff; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; color: var(--table-orange); margin-top: 3px; transition: all 0.2s;
+    }
+    .rule-item.checked .rule-checkbox { background: var(--table-orange); border-color: var(--table-orange-border); color: #ffffff; }
+    .rule-text { font-size: clamp(1.02rem, 2vw, 1.18rem); font-weight: 600; color: #1e293b; line-height: 1.65; }
+    .rule-text .highlight-zero {
+      display: inline-block; background: #ffe4e6; color: #be123c; font-family: 'Fira Code', monospace;
+      font-weight: 700; padding: 0 7px; border-radius: 6px; border: 1px solid #fda4af;
+    }
+    .rule-text .highlight-range {
+      display: inline-block; background: #e0f2fe; color: #0369a1; font-family: 'Fira Code', monospace;
+      font-weight: 700; padding: 0 7px; border-radius: 6px; border: 1px solid #7dd3fc;
+    }
+
+    .nav-tabs {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; background: #ffffff; padding: 10px;
+      border-radius: 16px; border: 1px solid var(--border-light); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .tab-btn {
+      font-family: inherit; font-size: 1rem; font-weight: 700; padding: 11px 18px; border-radius: 12px;
+      border: 1px solid transparent; background: transparent; color: var(--text-muted); cursor: pointer;
+      transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .tab-btn:hover { background: #fff7ed; color: #c2410c; transform: translateY(-2px); }
+    .tab-btn.active { background: var(--table-orange); color: #ffffff; box-shadow: 0 4px 12px rgba(232, 119, 46, 0.3); }
+
+    .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .btn {
+      font-family: inherit; font-size: 0.96rem; font-weight: 700; padding: 10px 16px; border-radius: 11px;
+      border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: scale(0.97); }
+    .btn-orange { background: var(--table-orange); color: #ffffff; box-shadow: 0 3px 0 var(--table-orange-border); }
+    .btn-orange:hover { background: #d96920; }
+    .btn-cyan { background: #0284c7; color: #ffffff; box-shadow: 0 3px 0 #0369a1; }
+    .btn-cyan:hover { background: #0369a1; }
+    .btn-outline { background: #ffffff; color: var(--text-main); border-color: var(--border-light); }
+    .btn-outline:hover { background: #f8fafc; border-color: var(--text-muted); }
+
+    .workspace-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 22px; align-items: start; }
+    @media (max-width: 980px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+    .input-card {
+      background: #ffffff; border: 1px solid var(--border-light); border-radius: 16px; padding: 18px 20px;
+      margin-bottom: 18px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .input-flex { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+    .binary-input-wrap { position: relative; flex: 1; min-width: 220px; }
+    .binary-input {
+      width: 100%; font-family: 'Fira Code', monospace; font-size: 1.4rem; font-weight: 700; letter-spacing: 2.5px;
+      padding: 11px 60px 11px 16px; border-radius: 12px; border: 2px solid #94a3b8; background: #f8fafc; color: #0f172a;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .binary-input:focus { border-color: var(--table-orange); background: #ffffff; box-shadow: 0 0 0 3px rgba(232, 119, 46, 0.2); }
+    .binary-input.error { border-color: var(--error-border); background: #fef2f2; }
+    .base-badge {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-family: 'Fira Code', monospace;
+      font-weight: 700; color: var(--table-orange-border); background: #ffedd5; padding: 2px 8px; border-radius: 7px; font-size: 0.95rem;
+    }
+    .presets-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e8f0; }
+    .preset-btn {
+      font-family: 'Fira Code', 'Hind Siliguri', sans-serif; font-size: 0.85rem; font-weight: 600; padding: 5px 11px;
+      border-radius: 999px; border: 1px solid #fdba74; background: #fff7ed; color: #9a3412; cursor: pointer; transition: all 0.2s;
+    }
+    .preset-btn:hover { background: var(--table-orange); color: #ffffff; transform: translateY(-1px); }
+    .error-banner { color: var(--error-text); font-size: 0.92rem; font-weight: 700; margin-top: 6px; min-height: 20px; }
+
+    .chalkboard-frame {
+      background-color: var(--chalk-bg);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0), radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 0);
+      background-size: 28px 28px; background-position: 0 0, 14px 14px;
+      border: 8px solid var(--wood-frame); outline: 3px solid var(--wood-dark); border-radius: 20px;
+      padding: 26px 20px 28px; color: var(--chalk-white);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25), inset 0 0 45px rgba(0, 0, 0, 0.45);
+      position: relative; overflow: hidden;
+    }
+    .chalk-title {
+      font-family: 'Fredoka', sans-serif; font-size: clamp(1.6rem, 3.5vw, 2.45rem); color: var(--chalk-gold);
+      text-align: center; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); letter-spacing: 0.5px; margin-bottom: 18px;
+    }
+    .chalk-equation-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px;
+      font-family: 'Fredoka', 'Fira Code', monospace; font-size: clamp(1.25rem, 2.8vw, 1.85rem); font-weight: 700; margin-bottom: 24px;
+    }
+    .chalk-arrow { color: var(--chalk-white); font-size: 1.7rem; display: inline-block; animation: arrowNudge 1.8s infinite ease-in-out; }
+    @keyframes arrowNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+    .chalk-question-cyan { color: var(--chalk-cyan); text-shadow: 0 0 14px rgba(91, 192, 235, 0.45); }
+
+    .grouping-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; margin: 12px 0 18px; padding: 10px 6px; }
+    .groups-cluster { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 14px; }
+    .radix-dot-chalk { font-family: 'Fredoka', monospace; font-size: 2.2rem; color: var(--chalk-gold); padding-bottom: 48px; font-weight: 700; }
+    .triplet-column {
+      display: flex; flex-direction: column; align-items: center;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
+      padding: 8px 10px; border-radius: 14px; border: 2px solid transparent; cursor: pointer;
+    }
+    .triplet-column.active-step {
+      background: rgba(237, 211, 130, 0.14); border-color: var(--chalk-gold);
+      transform: translateY(-6px) scale(1.06); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    .triplet-bits {
+      font-family: 'Fredoka', 'Fira Code', monospace; font-size: clamp(1.35rem, 2.6vw, 1.75rem); font-weight: 700;
+      letter-spacing: 2px; padding: 2px 10px 6px;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.85); border-left: 3px solid rgba(255, 255, 255, 0.85); border-right: 3px solid rgba(255, 255, 255, 0.85);
+      border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; display: flex; gap: 2px;
+    }
+    .bit-padded { color: var(--chalk-pink); text-shadow: 0 0 10px rgba(244, 151, 169, 0.45); }
+    .bit-normal { color: var(--chalk-green); }
+    .triplet-arrow { font-size: 1.5rem; color: var(--chalk-white); line-height: 1.25; margin: 4px 0; }
+    .triplet-octal-digit { font-family: 'Fredoka', 'Fira Code', monospace; font-size: clamp(1.45rem, 2.8vw, 1.9rem); font-weight: 700; color: var(--chalk-white); }
+    .triplet-column.active-step .triplet-octal-digit { color: var(--chalk-cyan); }
+    .triplet-weight-hint { font-family: 'Fira Code', monospace; font-size: 0.76rem; color: #cbd5e1; margin-top: 3px; opacity: 0.85; }
+    .final-octal-callout { display: flex; align-items: center; gap: 12px; font-family: 'Fredoka', 'Fira Code', monospace; font-size: clamp(1.35rem, 2.8vw, 1.9rem); font-weight: 700; padding-bottom: 10px; }
+    .final-octal-pill { color: var(--chalk-cyan); background: rgba(91, 192, 235, 0.14); border: 2px solid var(--chalk-cyan); padding: 4px 16px; border-radius: 12px; box-shadow: 0 0 20px rgba(91, 192, 235, 0.28); }
+
+    .chalk-controls-bar { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255, 255, 255, 0.2); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .chalk-status-text { font-size: 0.96rem; color: var(--chalk-gold); font-weight: 600; }
+    .chalk-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.86rem; color: #e2e8f0; margin-top: 10px; justify-content: center; }
+    .legend-dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+
+    .shortcut-card { background: #ffffff; border: 1px solid var(--border-light); border-radius: 18px; padding: 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
+    .shortcut-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .shortcut-card-title { font-size: 1.15rem; font-weight: 800; color: #0f172a; }
+    .shortcut-table-wrap { overflow-x: auto; }
+    .shortcut-table { width: 100%; border-collapse: collapse; border: 2px solid #1e293b; text-align: center; font-size: 1.15rem; background: #ffffff; }
+    .shortcut-table th, .shortcut-table td { border: 1.8px solid #1e293b; padding: 9px 8px; vertical-align: middle; }
+    .st-top-title { background: #ffffff; color: #0f172a; font-family: 'Hind Siliguri', sans-serif; font-weight: 700; font-size: 1.12rem; }
+    .st-orange-gutter { background-color: var(--table-orange); width: 34px; padding: 0; }
+    .st-row-gutter { background-color: var(--table-orange); width: 34px; color: #ffffff; font-size: 0.9rem; font-weight: 800; padding: 0; }
+    .st-orange-weight { background-color: var(--table-orange); color: #0f172a; font-family: 'Fira Code', monospace; font-weight: 800; font-size: 1.2rem; height: 52px; width: 22%; }
+    .shortcut-table tbody tr { transition: background-color 0.2s, transform 0.2s; cursor: pointer; }
+    .shortcut-table tbody tr:hover { background-color: #fff7ed; }
+    .shortcut-table tbody tr.active-row { background-color: #ffedd5 !important; font-weight: 800; }
+    .shortcut-table tbody tr.active-row .st-row-gutter { background-color: #c2410c; }
+    .st-bit-cell { font-family: 'Fira Code', monospace; font-weight: 700; font-size: 1.25rem; }
+    .st-bit-cell.is-padded { color: #e11d48; background: #fff1f2; }
+    .st-dec-cell { font-family: 'Fira Code', monospace; font-weight: 800; font-size: 1.25rem; color: #0284c7; background: #f8fafc; }
+    .shortcut-note { margin-top: 12px; padding: 10px 14px; background: #fff7ed; border-left: 4px solid var(--table-orange); border-radius: 8px; font-size: 0.94rem; color: #7c2d12; }
+
+    .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    @media (max-width: 860px) { .lab-grid { grid-template-columns: 1fr; } }
+    .lab-card { background: #ffffff; border: 1px solid var(--border-light); border-radius: 18px; padding: 22px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05); }
+    .lab-switches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    .lab-switch-btn { border: 2.5px solid #cbd5e1; border-radius: 14px; padding: 14px 8px; background: #f8fafc; cursor: pointer; text-align: center; transition: all 0.2s; }
+    .lab-switch-btn:hover { transform: translateY(-3px); border-color: var(--table-orange); }
+    .lab-switch-btn.on { background: #ffedd5; border-color: var(--table-orange); box-shadow: 0 6px 16px rgba(232, 119, 46, 0.22); transform: translateY(-2px); }
+    .lab-w { font-family: 'Fira Code', monospace; font-size: 1.1rem; font-weight: 800; color: var(--table-orange-border); }
+    .lab-b { font-family: 'Fira Code', monospace; font-size: 2.1rem; font-weight: 800; color: #0f172a; margin: 4px 0; }
+    .lab-result-banner { background: #1e293b; color: #ffffff; border-radius: 14px; padding: 16px; text-align: center; }
+
+    .octal-ref-table { width: 100%; border-collapse: collapse; border: 2px solid #1e293b; text-align: center; font-size: 1.05rem; }
+    .octal-ref-table th, .octal-ref-table td { border: 1.5px solid #1e293b; padding: 8px 10px; }
+    .octal-ref-table th { background: var(--table-orange); color: #ffffff; font-weight: 700; }
+    .octal-ref-table tbody tr:hover { background: #fff7ed; }
+    .octal-ref-table tr.ref-highlight { background: #fef08a; font-weight: 800; }
+
+    .quiz-container { max-width: 680px; margin: 0 auto; background: #ffffff; border: 2px solid #fdba74; border-radius: 18px; padding: 26px; text-align: center; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06); }
+    .quiz-bin-display { font-family: 'Fira Code', monospace; font-size: clamp(1.5rem, 3.5vw, 2.2rem); font-weight: 800; color: #0f172a; background: #fff7ed; border: 2px dashed var(--table-orange); border-radius: 14px; padding: 12px 24px; display: inline-block; margin: 14px 0; }
+    .quiz-input-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .quiz-input { font-family: 'Fira Code', monospace; font-size: 1.35rem; font-weight: 700; padding: 11px 16px; border-radius: 12px; border: 2px solid #94a3b8; width: 190px; text-align: center; outline: none; }
+    .quiz-input:focus { border-color: var(--table-orange); }
+    .quiz-feedback { margin-top: 16px; padding: 12px 16px; border-radius: 12px; font-weight: 700; display: none; }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      #global-hub-nav, .nav-tabs, .input-card, .chalk-controls-bar, .top-bar-row { display: none !important; }
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- TOP SLIDE SECTION -->
+    <section class="slide-header-card">
+      <div class="top-bar-row">
+        <span class="badge-ict">📘 ICT সংখ্যা পদ্ধতি • বাইনারি (Base-2) ⟶ অকটাল (Base-8)</span>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.88rem;" onclick="window.print()">🖨️ প্রিন্ট স্লাইড</button>
+        </div>
+      </div>
+
+      <h1 class="slide-main-title">বাইনারি থেকে অকটালে রূপান্তর</h1>
+
+      <div class="rules-checklist">
+        <div class="rule-item active-rule" id="ruleBox1" onclick="toggleRuleCheck(1)">
+          <span class="rule-checkbox" id="ruleCheck1">☐</span>
+          <p class="rule-text">
+            বাইনারি সংখ্যার <strong>ডান দিক থেকে প্রতি তিনটি বিট একত্রে নিয়ে</strong> ছোট ছোট ভাগ করে বামদিকে আসতে হবে এবং বাম দিকের ভাগে খালি থাকলে প্রয়োজনীয় <span class="highlight-zero">0</span> দিয়ে মোট তিনটি বিট পূর্ণ করতে হবে।
+          </p>
+        </div>
+
+        <div class="rule-item" id="ruleBox2" onclick="toggleRuleCheck(2)">
+          <span class="rule-checkbox" id="ruleCheck2">☐</span>
+          <p class="rule-text">
+            এর পর প্রতিটি ভাগকে তার সমকক্ষ <span class="highlight-range">0 থেকে 7</span> পর্যন্ত সংখ্যা দিয়ে নির্দিষ্ট করতে হবে।
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="converter" onclick="switchTab('converter')">🧮 অ্যানিমেটেড ক্যালকুলেটর ও শর্টকাট টেবিল</button>
+      <button class="tab-btn" data-tab="lab" onclick="switchTab('lab')">📊 ০–৭ অকটাল চার্ট ও ৪-২-১ ল্যাব</button>
+      <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">🎯 অনুশীলন কুইজ</button>
+    </nav>
+
+    <!-- TAB 1 -->
+    <section id="tab-converter" class="tab-panel active">
+      <div class="input-card hover-card-fx">
+        <label for="binaryInput" style="font-weight: 700; font-size: 1.02rem; color: #0f172a;">
+          যেকোনো বাইনারি সংখ্যা লিখুন (পূর্ণসংখ্যা অথবা দশমিক ভগ্নাংশসহ):
+        </label>
+        <div class="input-flex">
+          <div class="binary-input-wrap">
+            <input type="text" id="binaryInput" class="binary-input" value="11101011" placeholder="যেমন: 11101011 বা 101110.101" maxlength="24" autocomplete="off" />
+            <span class="base-badge">( )₂</span>
+          </div>
+          <button class="btn btn-orange" onclick="playGroupingAnimation()">▶ অ্যানিমেশন চালান</button>
+          <button class="btn btn-cyan" onclick="loadRandomBinary()">🎲 র‍্যান্ডম</button>
+          <button class="btn btn-outline" onclick="setBinaryInput('11101011', true)">↺ স্লাইডের উদাহরণ</button>
+        </div>
+
+        <div id="inputError" class="error-banner"></div>
+
+        <div class="presets-strip">
+          <span style="font-size: 0.88rem; color: var(--text-muted); font-weight: 600;">উদাহরণ:</span>
+          <button class="preset-btn" onclick="setBinaryInput('11101011', true)">11101011 ⟶ (353)₈ (স্লাইডের উদাহরণ)</button>
+          <button class="preset-btn" onclick="setBinaryInput('101110', true)">101110 ⟶ (56)₈</button>
+          <button class="preset-btn" onclick="setBinaryInput('1101001', true)">1101001 ⟶ (151)₈</button>
+          <button class="preset-btn" onclick="setBinaryInput('11101.11', true)">11101.11 ⟶ (35.6)₈ (ভগ্নাংশসহ)</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="chalkboard-frame">
+          <h2 class="chalk-title">Binary to Octal Conversion</h2>
+          <div class="chalk-equation-row">
+            <span>( <span id="chalkRawBinary">11101011</span> )<sub>2</sub></span>
+            <span class="chalk-arrow">⟶</span>
+            <span>( <span id="chalkTopOctal" class="chalk-question-cyan">?</span> )<sub>8</sub></span>
+          </div>
+          <div class="grouping-stage">
+            <div id="groupsCluster" class="groups-cluster"></div>
+            <div class="final-octal-callout">
+              <span class="chalk-arrow">⟶</span>
+              <span class="final-octal-pill">( <span id="chalkFinalOctal">353</span> )<sub>8</sub></span>
+            </div>
+          </div>
+          <div class="chalk-legend">
+            <span><span class="legend-dot" style="background: var(--chalk-pink);"></span>বামে/ডানে অতিরিক্ত যোগ করা 0 (Zero Padding)</span>
+            <span><span class="legend-dot" style="background: var(--chalk-green);"></span>মূল বাইনারি বিট (৩ বিটের গ্রুপ)</span>
+          </div>
+          <div class="chalk-controls-bar">
+            <span class="chalk-status-text" id="chalkStatusText">✨ ডান দিক থেকে ৩টি করে বিট ভাগ করে দেখানো হলো</span>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.86rem;" onclick="toggleQuestionMarkMode()">👁️ (?) টগল</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="shortcut-card hover-card-fx">
+          <div class="shortcut-card-header">
+            <h3 class="shortcut-card-title">📊 ৪-২-১ শর্টকাট রূপান্তর সারণি</h3>
+            <span style="font-size: 0.82rem; background: #ffedd5; color: #9a3412; padding: 3px 9px; border-radius: 999px; font-weight: 700;">লাইভ আপডেট</span>
+          </div>
+          <div class="shortcut-table-wrap">
+            <table class="shortcut-table" id="shortcutTable">
+              <thead>
+                <tr>
+                  <th colspan="4" class="st-top-title">Shortcut way to convert decimal</th>
+                  <th rowspan="2" class="st-decimal-header">Decimal</th>
+                </tr>
+                <tr>
+                  <th class="st-orange-gutter" aria-label="মার্জিন কলাম"></th>
+                  <th class="st-orange-weight">4</th>
+                  <th class="st-orange-weight">2</th>
+                  <th class="st-orange-weight">1</th>
+                </tr>
+              </thead>
+              <tbody id="shortcutTableBody"></tbody>
+            </table>
+          </div>
+          <div class="shortcut-note" id="shortcutCalculationNote">
+            <strong>হিসাব পদ্ধতি:</strong> প্রতিটি ৩-বিট গ্রুপের যে ঘরে <strong>1</strong> আছে, শুধুমাত্র তার ওপরে থাকা কমলা রঙের মান (<strong>4, 2, 1</strong>) যোগ করলেই অকটাল অঙ্ক পাওয়া যায়। যেমন: <code>011</code> → 2 + 1 = <strong>3</strong>।
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="lab-grid">
+        <div class="lab-card hover-card-fx">
+          <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 6px;">🎛️ ৩-বিট (৪-২-১) ইন্টারঅ্যাক্টিভ পরীক্ষাগার</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">নিচের ৩টি বিট বাটনে ক্লিক করে <strong>0</strong> ও <strong>1</strong> পরিবর্তন করুন এবং দেখুন কীভাবে ০ থেকে ৭ পর্যন্ত অকটাল অঙ্ক তৈরি হয়:</p>
+          <div class="lab-switches">
+            <button type="button" class="lab-switch-btn" id="labBtn0" onclick="toggleLabBit(0)">
+              <div class="lab-w">মান = 4 (2²)</div>
+              <div class="lab-b" id="labBit0">0</div>
+              <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">ক্লিক করুন</div>
+            </button>
+            <button type="button" class="lab-switch-btn on" id="labBtn1" onclick="toggleLabBit(1)">
+              <div class="lab-w">মান = 2 (2¹)</div>
+              <div class="lab-b" id="labBit1">1</div>
+              <div style="font-size: 0.82rem; font-weight: 700; color: var(--table-orange-border);">অন (+2)</div>
+            </button>
+            <button type="button" class="lab-switch-btn on" id="labBtn2" onclick="toggleLabBit(2)">
+              <div class="lab-w">মান = 1 (2⁰)</div>
+              <div class="lab-b" id="labBit2">1</div>
+              <div style="font-size: 0.82rem; font-weight: 700; color: var(--table-orange-border);">অন (+1)</div>
+            </button>
+          </div>
+          <div class="lab-result-banner">
+            <div style="font-family: 'Fira Code', monospace; font-size: 1.05rem; color: #cbd5e1;" id="labFormulaText">(0 × 4) + (1 × 2) + (1 × 1) = 0 + 2 + 1</div>
+            <div style="font-size: 1.45rem; font-weight: 800; color: var(--chalk-gold); margin-top: 6px;">
+              বাইনারি (<span id="labBinStr">011</span>)₂ = অকটাল (<span id="labOctVal">3</span>)₈
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-card hover-card-fx">
+          <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 10px;">📋 ৩-বিট বাইনারি থেকে অকটাল (০–৭) পূর্ণাঙ্গ তালিকা</h3>
+          <table class="octal-ref-table" id="octalRefTable">
+            <thead>
+              <tr>
+                <th>৩-বিট বাইনারি</th>
+                <th>৪-২-১ যোগফল</th>
+                <th>অকটাল অঙ্ক (0–7)</th>
+              </tr>
+            </thead>
+            <tbody id="octalRefBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="quiz-container hover-card-fx">
+        <span class="badge-ict">🎯 নিজেকে যাচাই করুন • স্কোর: <span id="quizScore">0</span> / <span id="quizTotal">0</span></span>
+        <h3 style="font-size: 1.35rem; font-weight: 800; margin-top: 12px;">নিচের বাইনারি সংখ্যাটির সমতুল্য অকটাল (Octal) মান কত?</h3>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">টিপস: ডান দিক থেকে ৩টি করে বিট আলাদা করুন এবং ৪-২-১ নিয়মে মান বের করুন।</p>
+        <div class="quiz-bin-display">( <span id="quizBinPrompt">110101</span> )<sub>2</sub> = ( ? )<sub>8</sub></div>
+        <div class="quiz-input-row">
+          <input type="text" id="quizInput" class="quiz-input" placeholder="অকটাল উত্তর" maxlength="10" />
+          <button class="btn btn-orange" onclick="checkQuizAnswer()">✔ যাচাই করুন</button>
+          <button class="btn btn-outline" onclick="generateNewQuiz()">↻ নতুন প্রশ্ন</button>
+        </div>
+        <div id="quizFeedback" class="quiz-feedback"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Shared Hub Nav Script -->
+  <script src="../js/portal.js"></script>
+
+  <script>
+    let currentBinary = '11101011';
+    let showQuestionInHeader = true;
+    let animationTimer = null;
+    let labBits = [0, 1, 1];
+    let quizBinary = '110101';
+    let quizOctalAnswer = '65';
+    let quizScore = 0;
+    let quizTotal = 0;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('binaryInput').addEventListener('input', handleBinaryInput);
+      document.getElementById('quizInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkQuizAnswer(); });
+
+      buildOctalReferenceTable();
+      updateLabUI();
+      processBinaryToOctal('11101011', true);
+      generateNewQuiz();
+
+      const hash = window.location.hash.replace('#', '');
+      if (['converter', 'lab', 'quiz'].includes(hash)) switchTab(hash, false);
+    });
+
+    function toggleRuleCheck(ruleNum) {
+      const box = document.getElementById(`ruleBox${ruleNum}`);
+      const check = document.getElementById(`ruleCheck${ruleNum}`);
+      const isChecked = box.classList.toggle('checked');
+      box.classList.toggle('active-rule');
+      check.textContent = isChecked ? '☑' : '☐';
+    }
+
+    function switchTab(tabId, updateHash = true) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === `tab-${tabId}`));
+      if (updateHash && history.replaceState) history.replaceState(null, '', `#${tabId}`);
+    }
+
+    function setBinaryInput(binStr, animate = true) {
+      const inputEl = document.getElementById('binaryInput');
+      inputEl.value = binStr;
+      inputEl.classList.remove('error');
+      document.getElementById('inputError').textContent = '';
+      processBinaryToOctal(binStr, animate);
+    }
+
+    function loadRandomBinary() {
+      const len = Math.floor(Math.random() * 4) + 6;
+      let str = '1';
+      for (let i = 1; i < len; i++) str += Math.random() > 0.45 ? '1' : '0';
+      setBinaryInput(str, true);
+    }
+
+    function handleBinaryInput(e) {
+      const val = e.target.value.trim();
+      const inputEl = document.getElementById('binaryInput');
+      const errEl = document.getElementById('inputError');
+      if (!val) {
+        stopGroupingAnimation(); inputEl.classList.remove('error');
+        errEl.textContent = 'অনুগ্রহ করে একটি বাইনারি সংখ্যা লিখুন (যেমন: 11101011)।'; return;
+      }
+      if (!/^[01]+(\.[01]*)?$/.test(val) && !/^\.[01]+$/.test(val)) {
+        inputEl.classList.add('error');
+        errEl.textContent = '⚠️ ত্রুটি: বাইনারি সংখ্যায় শুধুমাত্র 0, 1 এবং একটি দশমিক বিন্দু (.) ব্যবহার করা যায়!'; return;
+      }
+      if (val.endsWith('.')) {
+        inputEl.classList.remove('error'); errEl.textContent = 'দশমিক বিন্দুর পরের বিটগুলো লিখুন...'; return;
+      }
+      inputEl.classList.remove('error'); errEl.textContent = '';
+      processBinaryToOctal(val, false);
+    }
+
+    function processBinaryToOctal(rawStr, autoAnimate = false) {
+      stopGroupingAnimation();
+      currentBinary = rawStr;
+      const normalized = rawStr.startsWith('.') ? '0' + rawStr : rawStr;
+      const parts = normalized.split('.');
+      const intStr = parts[0], fracStr = parts[1] || '';
+
+      const intGroups = [];
+      const remInt = intStr.length % 3;
+      const padLeftCount = remInt === 0 ? 0 : 3 - remInt;
+      const paddedInt = '0'.repeat(padLeftCount) + intStr;
+      for (let i = 0; i < paddedInt.length; i += 3) {
+        const chunk = paddedInt.slice(i, i + 3);
+        intGroups.push({ bits: chunk.split('').map((ch, idx) => ({ val: ch, isPadded: i === 0 && idx < padLeftCount })), chunk, octalDigit: parseInt(chunk, 2), isFraction: false });
+      }
+
+      const fracGroups = [];
+      if (fracStr.length > 0) {
+        const remFrac = fracStr.length % 3;
+        const padRightCount = remFrac === 0 ? 0 : 3 - remFrac;
+        const paddedFrac = fracStr + '0'.repeat(padRightCount);
+        for (let i = 0; i < paddedFrac.length; i += 3) {
+          const chunk = paddedFrac.slice(i, i + 3);
+          const isLastGroup = i + 3 === paddedFrac.length;
+          fracGroups.push({ bits: chunk.split('').map((ch, idx) => ({ val: ch, isPadded: isLastGroup && idx >= 3 - padRightCount })), chunk, octalDigit: parseInt(chunk, 2), isFraction: true });
+        }
+      }
+
+      const fullOctalStr = fracGroups.length > 0
+        ? `${intGroups.map(g => g.octalDigit).join('')}.${fracGroups.map(g => g.octalDigit).join('')}`
+        : intGroups.map(g => g.octalDigit).join('');
+
+      document.getElementById('chalkRawBinary').textContent = normalized;
+      document.getElementById('chalkFinalOctal').textContent = fullOctalStr;
+      updateTopQuestionDisplay(fullOctalStr);
+      renderChalkboardGroups(intGroups, fracGroups);
+      renderShortcutTable([...intGroups, ...fracGroups]);
+
+      if (autoAnimate) playGroupingAnimation();
+      else document.getElementById('chalkStatusText').textContent = `✅ রূপান্তর সম্পন্ন: (${normalized})₂ = (${fullOctalStr})₈`;
+    }
+
+    function updateTopQuestionDisplay(fullOctalStr) {
+      document.getElementById('chalkTopOctal').textContent = showQuestionInHeader ? '?' : fullOctalStr;
+    }
+
+    function toggleQuestionMarkMode() {
+      showQuestionInHeader = !showQuestionInHeader;
+      updateTopQuestionDisplay(document.getElementById('chalkFinalOctal').textContent);
+    }
+
+    function renderChalkboardGroups(intGroups, fracGroups) {
+      const cluster = document.getElementById('groupsCluster');
+      cluster.innerHTML = '';
+      let globalIdx = 0;
+      const appendGroupColumn = (grp) => {
+        const col = document.createElement('div');
+        col.className = 'triplet-column';
+        col.id = `chalk-group-${globalIdx}`;
+        const currentIndex = globalIdx;
+        col.addEventListener('mouseenter', () => highlightGroupAndRow(currentIndex, true));
+        col.addEventListener('mouseleave', () => highlightGroupAndRow(currentIndex, false));
+        const bitsHTML = grp.bits.map(b => `<span class="${b.isPadded ? 'bit-padded' : 'bit-normal'}">${b.val}</span>`).join('');
+        const weights = [4, 2, 1];
+        const activeW = grp.bits.map((b, i) => (b.val === '1' ? weights[i] : null)).filter(w => w !== null);
+        const hintText = activeW.length > 0 ? `${activeW.join('+')}=${grp.octalDigit}` : '0=0';
+        col.innerHTML = `<div class="triplet-bits">${bitsHTML}</div><div class="triplet-arrow">↓</div><div class="triplet-octal-digit">${grp.octalDigit}</div><div class="triplet-weight-hint">(${hintText})</div>`;
+        cluster.appendChild(col);
+        globalIdx++;
+      };
+      intGroups.forEach(appendGroupColumn);
+      if (fracGroups.length > 0) {
+        const dotDiv = document.createElement('div');
+        dotDiv.className = 'radix-dot-chalk';
+        dotDiv.textContent = '.';
+        cluster.appendChild(dotDiv);
+        fracGroups.forEach(appendGroupColumn);
+      }
+    }
+
+    function renderShortcutTable(allGroups) {
+      const tbody = document.getElementById('shortcutTableBody');
+      tbody.innerHTML = '';
+      allGroups.forEach((grp, idx) => {
+        const tr = document.createElement('tr');
+        tr.id = `shortcut-row-${idx}`;
+        tr.addEventListener('mouseenter', () => highlightGroupAndRow(idx, true));
+        tr.addEventListener('mouseleave', () => highlightGroupAndRow(idx, false));
+        tr.addEventListener('click', () => {
+          highlightGroupAndRow(idx, true);
+          const w = [4, 2, 1];
+          const sumParts = grp.bits.map((b, i) => `(${b.val} × ${w[i]})`).join(' + ');
+          const evalParts = grp.bits.map((b, i) => Number(b.val) * w[i]).join(' + ');
+          document.getElementById('shortcutCalculationNote').innerHTML = `<strong>গ্রুপ ${idx + 1} (${grp.chunk}):</strong> ${sumParts} = ${evalParts} = <strong style="color:#0284c7;">${grp.octalDigit}</strong>`;
+        });
+        tr.innerHTML = `<td class="st-row-gutter" title="গ্রুপ ${idx + 1}">•</td>${grp.bits.map(b => `<td class="st-bit-cell ${b.isPadded ? 'is-padded' : ''}">${b.val}</td>`).join('')}<td class="st-dec-cell">${grp.octalDigit}</td>`;
+        tbody.appendChild(tr);
+      });
+      if (allGroups.length > 0) {
+        const first = allGroups[0], w = [4, 2, 1];
+        document.getElementById('shortcutCalculationNote').innerHTML = `<strong>গ্রুপ ১ (${first.chunk}):</strong> ${first.bits.map((b, i) => `(${b.val} × ${w[i]})`).join(' + ')} = <strong style="color:#0284c7;">${first.octalDigit}</strong>। যেকোনো সারিতে ক্লিক করে বিস্তারিত হিসাব দেখুন।`;
+      }
+    }
+
+    function highlightGroupAndRow(idx, isActive) {
+      const col = document.getElementById(`chalk-group-${idx}`);
+      const row = document.getElementById(`shortcut-row-${idx}`);
+      if (col) col.classList.toggle('active-step', isActive);
+      if (row) row.classList.toggle('active-row', isActive);
+    }
+
+    function stopGroupingAnimation() {
+      if (animationTimer) { clearInterval(animationTimer); animationTimer = null; }
+      document.querySelectorAll('.triplet-column').forEach(el => el.classList.remove('active-step'));
+      document.querySelectorAll('#shortcutTableBody tr').forEach(el => el.classList.remove('active-row'));
+    }
+
+    function playGroupingAnimation() {
+      stopGroupingAnimation();
+      const cols = document.querySelectorAll('.triplet-column');
+      if (cols.length === 0) return;
+      const statusEl = document.getElementById('chalkStatusText');
+      let step = cols.length - 1;
+      const tick = () => {
+        document.querySelectorAll('.triplet-column').forEach(el => el.classList.remove('active-step'));
+        document.querySelectorAll('#shortcutTableBody tr').forEach(el => el.classList.remove('active-row'));
+        if (step >= 0) {
+          highlightGroupAndRow(step, true);
+          const col = document.getElementById(`chalk-group-${step}`);
+          const bitsText = col ? col.querySelector('.triplet-bits').textContent : '';
+          const octText = col ? col.querySelector('.triplet-octal-digit').textContent : '';
+          statusEl.textContent = `🎬 ডান থেকে বামে গ্রুপ চেক: [${bitsText}] ⟶ অকটাল মান ${octText}`;
+          step--;
+        } else {
+          statusEl.textContent = `✅ অ্যানিমেশন সম্পন্ন! চূড়ান্ত অকটাল মান = (${document.getElementById('chalkFinalOctal').textContent})₈`;
+          clearInterval(animationTimer); animationTimer = null;
+        }
+      };
+      tick();
+      animationTimer = setInterval(tick, 750);
+    }
+
+    function buildOctalReferenceTable() {
+      const tbody = document.getElementById('octalRefBody');
+      tbody.innerHTML = '';
+      const weights = [4, 2, 1];
+      for (let num = 0; num <= 7; num++) {
+        const bin = num.toString(2).padStart(3, '0');
+        const activeWeights = bin.split('').map((b, i) => (b === '1' ? weights[i] : 0));
+        const tr = document.createElement('tr');
+        tr.id = `ref-row-${num}`;
+        tr.innerHTML = `<td style="font-family: 'Fira Code', monospace; font-weight: 700; font-size: 1.15rem;">${bin}</td><td style="font-family: 'Fira Code', monospace; color: #475569;">${activeWeights.join(' + ')} = ${num}</td><td style="font-family: 'Fira Code', monospace; font-weight: 800; font-size: 1.2rem; color: #c2410c;">${num}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function toggleLabBit(idx) { labBits[idx] = labBits[idx] === 0 ? 1 : 0; updateLabUI(); }
+
+    function updateLabUI() {
+      const weights = [4, 2, 1];
+      let total = 0;
+      for (let i = 0; i < 3; i++) {
+        const btn = document.getElementById(`labBtn${i}`);
+        const bitEl = document.getElementById(`labBit${i}`);
+        const isOn = labBits[i] === 1;
+        total += labBits[i] * weights[i];
+        btn.classList.toggle('on', isOn);
+        bitEl.textContent = labBits[i];
+        btn.lastElementChild.textContent = isOn ? `অন (+${weights[i]})` : 'ক্লিক করুন';
+        btn.lastElementChild.style.color = isOn ? 'var(--table-orange-border)' : 'var(--text-muted)';
+      }
+      document.getElementById('labFormulaText').textContent = `(${labBits[0]} × 4) + (${labBits[1]} × 2) + (${labBits[2]} × 1) = ${labBits.map((b, i) => b * weights[i]).join(' + ')}`;
+      document.getElementById('labBinStr').textContent = labBits.join('');
+      document.getElementById('labOctVal').textContent = total;
+      document.querySelectorAll('#octalRefBody tr').forEach(tr => tr.classList.remove('ref-highlight'));
+      const refRow = document.getElementById(`ref-row-${total}`);
+      if (refRow) refRow.classList.add('ref-highlight');
+    }
+
+    function generateNewQuiz() {
+      const len = Math.floor(Math.random() * 4) + 5;
+      let bin = '1';
+      for (let i = 1; i < len; i++) bin += Math.random() > 0.45 ? '1' : '0';
+      quizBinary = bin;
+      quizOctalAnswer = parseInt(bin, 2).toString(8);
+      document.getElementById('quizBinPrompt').textContent = bin;
+      document.getElementById('quizInput').value = '';
+      document.getElementById('quizFeedback').style.display = 'none';
+    }
+
+    function checkQuizAnswer() {
+      const userAns = document.getElementById('quizInput').value.trim();
+      const fb = document.getElementById('quizFeedback');
+      fb.style.display = 'block';
+      if (!userAns || !/^[0-7]+$/.test(userAns)) {
+        fb.style.background = '#fee2e2'; fb.style.color = '#b91c1c'; fb.style.border = '1px solid #dc2626';
+        fb.textContent = '⚠️ অকটাল সংখ্যায় শুধুমাত্র 0 থেকে 7 পর্যন্ত অঙ্ক ব্যবহার করে উত্তর লিখুন।'; return;
+      }
+      quizTotal++;
+      const normalizedUser = userAns.replace(/^0+/, '') || '0';
+      if (normalizedUser === quizOctalAnswer) {
+        quizScore++;
+        fb.style.background = '#dcfce7'; fb.style.color = '#15803d'; fb.style.border = '1px solid #16a34a';
+        fb.innerHTML = `🎉 দারুণ! একদম সঠিক উত্তর: (${quizBinary})₂ = (${quizOctalAnswer})₈`;
+      } else {
+        fb.style.background = '#fee2e2'; fb.style.color = '#b91c1c'; fb.style.border = '1px solid #dc2626';
+        fb.innerHTML = `❌ ভুল উত্তর! (${quizBinary})₂ এর সঠিক অকটাল মান হলো <strong>(${quizOctalAnswer})₈</strong>। <br><button class="preset-btn" style="margin-top:8px;" onclick="viewQuizInCalculator()">ক্যালকুলেটরে সমাধান দেখুন</button>`;
+      }
+      document.getElementById('quizScore').textContent = quizScore;
+      document.getElementById('quizTotal').textContent = quizTotal;
+    }
+
+    function viewQuizInCalculator() { switchTab('converter'); setBinaryInput(quizBinary, true); }
+  </script>
+</body>
+</html>

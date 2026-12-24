@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বাইনারি যোগ ও বিয়োগ: ইন্টারেক্টিভ ভিজ্যুয়ালাইজার</title>
+
+    <!-- Google Fonts: Noto Sans Bengali, Hind Siliguri & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Shared Hub Styles -->
+    <link rel="stylesheet" href="../css/portal.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Bengali"', '"Hind Siliguri"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans Bengali', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .mono-digit {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .col-active {
+            background-color: #fffbeb !important;
+            box-shadow: inset 0 0 0 2px #f59e0b;
+            border-radius: 0.65rem;
+            transition: all 0.25s ease;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            70% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .rule-active {
+            background-color: #fef3c7 !important;
+            border-color: #f59e0b !important;
+            transform: translateX(4px);
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.18);
+        }
+        /* Enhanced Hover Interactions */
+        .tab-btn:hover, button:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        [id^="rule-"]:hover {
+            transform: translateX(4px);
+            border-color: #818cf8;
+            box-shadow: 0 6px 14px -6px rgba(99, 102, 241, 0.28);
+        }
+        [id^="pill-"]:hover {
+            transform: translateY(-2px);
+        }
+        ::-webkit-scrollbar { height: 6px; width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- হেডার ও মোড সুইচার -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- লোগো ও শিরোনাম -->
+                <div class="flex items-center gap-3">
+                    <div id="brand-icon" class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center font-mono font-bold text-lg shadow-md shrink-0 transition-all duration-300">
+                        +
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-2xl font-bold text-slate-900 leading-tight">
+                            বাইনারি যোগ ও বিয়োগ: ইন্টারেক্টিভ ভিজ্যুয়ালাইজার
+                        </h1>
+                        <p id="header-subtitle" class="text-xs sm:text-sm text-slate-500">
+                            ধাপে ধাপে বাইনারি যোগের (Carry) ভিজ্যুয়াল ব্যাখ্যা, দশমিক যাচাইকরণ ও অনুশীলন
+                        </p>
+                    </div>
+                </div>
+
+                <!-- টপ-লেভেল মোড সুইচার (Segmented Toggle) -->
+                <div class="inline-flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 self-start md:self-auto w-full md:w-auto" role="group" aria-label="মোড নির্বাচন">
+                    <button onclick="switchMode('add')" id="mode-btn-add"
+                        class="flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md">
+                        <span class="mono-digit text-lg leading-none">+</span>
+                        <span>বাইনারি যোগ (+)</span>
+                    </button>
+                    <button onclick="switchMode('sub')" id="mode-btn-sub"
+                        class="flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+                        <span class="mono-digit text-lg leading-none">−</span>
+                        <span>বাইনারি বিয়োগ (-)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- সাব-ট্যাব নেভিগেশন (প্রতিটি মোডের জন্য ৩টি ট্যাব) -->
+            <nav class="flex flex-wrap gap-2 border-t border-slate-100 pt-3" role="tablist">
+                <button onclick="switchTab('visualizer')" id="tab-visualizer" role="tab" aria-selected="true"
+                    class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer">
+                    ১. ধাপে ধাপে ব্যাখ্যা
+                </button>
+                <button onclick="switchTab('decimal')" id="tab-decimal" role="tab" aria-selected="false"
+                    class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer">
+                    ২. দশমিক যাচাইকরণ
+                </button>
+                <button onclick="switchTab('sandbox')" id="tab-sandbox" role="tab" aria-selected="false"
+                    class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer">
+                    ৩. নিজের অঙ্ক চর্চা করুন
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- মূল কন্টেন্ট -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ট্যাব ১: ধাপে ধাপে ব্যাখ্যা -->
+        <section id="view-visualizer" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- বাম কলাম: ভিজ্যুয়াল গ্রিড ও কন্ট্রোল -->
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 hover-card-fx">
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h2 id="viz-example-title" class="text-base sm:text-lg font-bold text-slate-800">
+                                    উদাহরণ: <span class="mono-digit text-indigo-700">101001.00 + 11001.11</span>
+                                </h2>
+                                <p id="viz-example-subtitle" class="text-xs sm:text-sm text-slate-500">
+                                    ডানদিক থেকে বামদিকে প্রতিটি ঘরের যোগ দেখুন (ওপরের লাল অঙ্ক = হাতে থাকা Carry)
+                                </p>
+                            </div>
+                            <span id="step-counter-badge" class="self-start sm:self-auto px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 shrink-0">
+                                ধাপ ০ / ১০
+                            </span>
+                        </div>
+
+                        <div id="add-presets-bar" class="mb-5 p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100 flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold text-indigo-800">উদাহরণ নির্বাচন করুন:</span>
+                            <button onclick="selectAddPreset(0)" id="add-preset-0"
+                                class="px-3 py-1.5 rounded-lg text-xs mono-digit font-bold transition-all cursor-pointer bg-indigo-600 text-white shadow-sm">
+                                101001.00 + 11001.11
+                            </button>
+                            <button onclick="selectAddPreset(1)" id="add-preset-1"
+                                class="px-3 py-1.5 rounded-lg text-xs mono-digit font-bold transition-all cursor-pointer bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+                                1101.11 + 1011.11 (1+1+1 ক্যারি)
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto pb-2">
+                            <div id="viz-grid-container" class="min-w-[520px] max-w-2xl mx-auto"></div>
+                        </div>
+
+                        <div class="mt-6">
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="prevStep()" id="btn-prev"
+                                    class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                                    ← আগের ধাপ
+                                </button>
+                                <button onclick="nextStep()" id="btn-next"
+                                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                                    পরের ধাপ →
+                                </button>
+                                <button onclick="toggleAutoPlay()" id="btn-autoplay"
+                                    class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-sm transition-colors cursor-pointer">
+                                    ▶ অটো প্লে
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="showAllSteps()"
+                                    class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors cursor-pointer">
+                                    সব দেখুন
+                                </button>
+                                <button onclick="resetSteps()"
+                                    class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold text-sm transition-colors cursor-pointer">
+                                    রিসেট
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <p class="text-xs font-semibold text-slate-400 mb-2">যেকোনো ধাপে সরাসরি যান:</p>
+                            <div id="step-pills-container" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 hover-card-fx">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span id="exp-dot" class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                            <h3 id="exp-title" class="text-base sm:text-lg font-bold text-slate-900">শুরু করতে 'পরের ধাপ' বাটনে ক্লিক করুন</h3>
+                        </div>
+                        <div id="exp-body" class="text-slate-700 text-sm sm:text-base leading-relaxed space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- ডান সাইড প্যানেল -->
+                <div class="lg:col-span-4 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 hover-card-fx">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">বর্তমান ক্যারি (Carry Status)</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                                <div class="text-xs text-slate-500 mb-1">আগের ক্যারি (In)</div>
+                                <div id="carry-in-val" class="mono-digit text-2xl font-bold text-slate-700">0</div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-center">
+                                <div class="text-xs text-red-600 mb-1">হাতে থাকবে (Out)</div>
+                                <div id="carry-out-val" class="mono-digit text-2xl font-bold text-red-600">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 hover-card-fx">
+                        <h3 id="rules-title" class="text-base font-bold text-slate-900 mb-1">বাইনারি যোগের মূল নিয়ম</h3>
+                        <p class="text-xs text-slate-500 mb-4">সক্রিয় ধাপে যে নিয়মটি ব্যবহৃত হচ্ছে তা হাইলাইট হবে</p>
+                        <div id="rules-container" class="space-y-2.5 mono-digit text-sm sm:text-base"></div>
+                        <div id="rules-tip" class="mt-4 p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900 leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ট্যাব ২: দশমিক যাচাইকরণ -->
+        <section id="view-decimal" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 hover-card-fx">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h2 id="dec-title" class="text-xl font-bold text-slate-900">দশমিক পদ্ধতিতে ফলাফল যাচাইকরণ</h2>
+                        <p class="text-sm text-slate-500">২-এর ঘাত (স্থানীয় মান / Place Value) ব্যবহার করে বাইনারি সংখ্যাগুলোকে দশমিকে রূপান্তর করে প্রমাণ</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold shrink-0">
+                        <span>✓</span> উভয় পদ্ধতিতে ফলাফল হুবহু মিলেছে!
+                    </div>
+                </div>
+                <div id="dec-table-container" class="overflow-x-auto pb-2"></div>
+                <div id="dec-cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6"></div>
+            </div>
+        </section>
+
+        <!-- ট্যাব ৩: নিজের অঙ্ক চর্চা করুন -->
+        <section id="view-sandbox" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 hover-card-fx">
+                <h2 id="sandbox-heading" class="text-xl font-bold text-slate-900 mb-1">নিজের বাইনারি যোগ চর্চা করুন</h2>
+                <p id="sandbox-subheading" class="text-sm text-slate-500 mb-5">যেকোনো দুটি বাইনারি সংখ্যা (পূর্ণসংখ্যা বা দশমিকসহ) লিখে তাৎক্ষণিক সমাধান ও ধাপে ধাপে ব্যাখ্যা দেখুন।</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                    <div class="sm:col-span-4">
+                        <label id="label-num1" for="input-num1" class="block text-sm font-semibold text-slate-700 mb-1.5">১ম বাইনারি সংখ্যা</label>
+                        <input type="text" id="input-num1" value="101001.00" placeholder="যেমন: 101001.00"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none mono-digit text-base font-semibold text-slate-800 transition-all">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label id="label-num2" for="input-num2" class="block text-sm font-semibold text-slate-700 mb-1.5">২য় বাইনারি সংখ্যা</label>
+                        <input type="text" id="input-num2" value="11001.11" placeholder="যেমন: 11001.11"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none mono-digit text-base font-semibold text-slate-800 transition-all">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <button onclick="runSandbox()" id="btn-sandbox-calc"
+                            class="w-full px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-sm transition-colors cursor-pointer">
+                            হিসাব করুন
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sandbox-error" class="hidden mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></div>
+                <div id="sandbox-presets" class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 hover-card-fx">
+                        <h3 id="sandbox-grid-title" class="text-base font-bold text-slate-800 mb-4">সমাধানের গ্রিড</h3>
+                        <div id="sandbox-grid-container" class="overflow-x-auto pb-2"></div>
+                    </div>
+                    <div id="sandbox-decimal-card" class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-5 hover-card-fx"></div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 hover-card-fx">
+                    <h3 class="text-base font-bold text-slate-800 mb-4">ধাপে ধাপে ব্যাখ্যা (ডানদিক থেকে বামদিকে)</h3>
+                    <ol id="sandbox-steps-list" class="space-y-3 text-sm text-slate-700"></ol>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ফুটার -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-4 text-center text-xs text-slate-500">
+        বাইনারি যোগ ও বিয়োগ শিক্ষামূলক ভিজ্যুয়ালাইজার • শ্রেণিকক্ষ ও স্ব-অধ্যয়নের জন্য নির্মিত
+    </footer>
+
+    <!-- Shared Hub Nav Script -->
+    <script src="../js/portal.js"></script>
+
+    <!-- জাভাস্ক্রিপ্ট ইঞ্জিন -->
+    <script>
+        const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        function toBn(val) { return String(val).replace(/\d/g, d => bnDigits[d]); }
+
+        function binaryToDecimal(binStr) {
+            const [intPart = '0', fracPart = ''] = binStr.split('.');
+            let val = parseInt(intPart, 2);
+            for (let i = 0; i < fracPart.length; i++) {
+                if (fracPart[i] === '1') val += Math.pow(2, -(i + 1));
+            }
+            return val;
+        }
+
+        let currentMode = 'add';
+        let currentTab = 'visualizer';
+        let currentAddPresetIdx = 0;
+        let currentStep = 0;
+        let autoPlayTimer = null;
+        let activeModel = null;
+
+        const addPresets = [
+            { a: '101001.00', b: '11001.11' },
+            { a: '1101.11',   b: '1011.11' }
+        ];
+        const subDefault = { a: '101001.00', b: '11001.11' };
+
+        function computeBinaryAddition(rawA, rawB) {
+            const [intA, fracA = ''] = rawA.split('.');
+            const [intB, fracB = ''] = rawB.split('.');
+            const maxInt = Math.max(intA.length, intB.length) + 1;
+            const maxFrac = Math.max(fracA.length, fracB.length);
+            const hasDecimal = maxFrac > 0;
+            const pIntA = intA.padStart(maxInt, '0');
+            const pIntB = intB.padStart(maxInt, '0');
+            const pFracA = fracA.padEnd(maxFrac, '0');
+            const pFracB = fracB.padEnd(maxFrac, '0');
+            const fullA = hasDecimal ? `${pIntA}.${pFracA}` : pIntA;
+            const fullB = hasDecimal ? `${pIntB}.${pFracB}` : pIntB;
+            const len = fullA.length;
+
+            const powers = [];
+            let p = maxInt - 1;
+            for (let i = 0; i < len; i++) {
+                if (fullA[i] === '.') powers.push(null);
+                else { powers.push(p); p--; }
+            }
+
+            const carryRow = new Array(len).fill('');
+            const resRow = new Array(len).fill('');
+            const steps = [];
+            let carry = 0, stepNum = 1;
+
+            for (let i = len - 1; i >= 0; i--) {
+                if (fullA[i] === '.') {
+                    resRow[i] = '.';
+                    steps.push({
+                        step: stepNum++, colIdx: i, isDecimal: true, carryIn: carry, carryOut: carry, resVal: '.', ruleIdx: -1,
+                        pillLabel: `ধাপ ${toBn(stepNum - 1)} (দশমিক)`,
+                        title: `ধাপ ${toBn(stepNum - 1)}: দশমিক বিন্দু (.) বসানো`,
+                        html: `<p>দশমিকের সোজাসুজি উত্তরের ঘরে একটি দশমিক বিন্দু (<span class="mono-digit font-bold text-amber-600">.</span>) বসাতে হবে। হাতে থাকা <strong>Carry = ${carry}</strong> পরবর্তী বামের ঘরে (2<sup>0</sup>) চলে যাবে।</p>`,
+                        shortNote: `<strong>ধাপ ${toBn(stepNum - 1)} (দশমিক বিন্দু):</strong> দশমিকের সোজাসুজি উত্তরের ঘরে দশমিক বিন্দু (<span class="mono-digit font-bold text-amber-600">.</span>) বসানো হলো।`
+                    });
+                    continue;
+                }
+
+                const bitA = parseInt(fullA[i], 10);
+                const bitB = parseInt(fullB[i], 10);
+                const carryIn = carry;
+                if (carryIn === 1) carryRow[i] = '1';
+
+                const sum = bitA + bitB + carryIn;
+                const resBit = sum % 2;
+                const carryOut = sum >= 2 ? 1 : 0;
+                resRow[i] = String(resBit);
+                carry = carryOut;
+
+                let ruleIdx = 0;
+                if (sum === 0) ruleIdx = 0;
+                else if (sum === 1) ruleIdx = (bitA === 1 && bitB === 0 && carryIn === 0) ? 2 : 1;
+                else if (sum === 2) ruleIdx = 3;
+                else if (sum === 3) ruleIdx = 4;
+
+                const powVal = powers[i];
+                const placeLabel = `2<sup>${powVal}</sup> (${Math.pow(2, powVal)})`;
+                const sumBinStr = sum.toString(2);
+                const expr = carryIn === 1
+                    ? `${bitA} + ${bitB} + <span class="text-red-600">1 (ক্যারি)</span> = <span class="text-indigo-700">${sumBinStr}<sub>2</sub></span>`
+                    : `${bitA} + ${bitB} = <span class="text-indigo-700">${sumBinStr}<sub>2</sub></span>`;
+
+                steps.push({
+                    step: stepNum++, colIdx: i, isDecimal: false, carryIn, carryOut, carryDisplay: carryIn === 1 ? '1' : '', resVal: String(resBit), ruleIdx,
+                    pillLabel: `ধাপ ${toBn(stepNum - 1)}`,
+                    title: `ধাপ ${toBn(stepNum - 1)}: স্থানীয় মান ${placeLabel}`,
+                    html: `<p>ওপরের অঙ্ক <span class="mono-digit font-bold">${bitA}</span>, নিচের অঙ্ক <span class="mono-digit font-bold">${bitB}</span> এবং আগের ক্যারি <span class="mono-digit font-bold text-red-600">${carryIn}</span>।</p>
+                           <p class="p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-200 mono-digit font-bold text-slate-800">${expr} &nbsp;⇒&nbsp; বসবে <span class="text-indigo-700 text-lg">${resBit}</span>, হাতে থাকবে (Carry) = <span class="text-red-600">${carryOut}</span></p>`,
+                    shortNote: `<strong>ধাপ ${toBn(stepNum - 1)} (${placeLabel}):</strong> <span class="mono-digit font-bold">${bitA} + ${bitB}${carryIn ? ' + <span class="text-red-600">1(c)</span>' : ''} = ${sumBinStr}<sub>2</sub></span> ⇒ বসবে <span class="mono-digit font-bold text-indigo-700">${resBit}</span>${carryOut ? ', <span class="text-red-600 font-semibold">Carry = 1</span>' : ''}।`
+                });
+            }
+
+            const resStr = resRow.join('');
+            return { mode: 'add', rawA, rawB, fullA, fullB, redRow: carryRow, resRow, resStr, powers, steps, decA: binaryToDecimal(rawA), decB: binaryToDecimal(rawB), decRes: binaryToDecimal(resStr) };
+        }
+
+        function computeBinarySubtraction(rawA, rawB) {
+            const [intA, fracA = ''] = rawA.split('.');
+            const [intB, fracB = ''] = rawB.split('.');
+            const maxInt = Math.max(intA.length, intB.length);
+            const maxFrac = Math.max(fracA.length, fracB.length);
+            const hasDecimal = maxFrac > 0;
+            const pIntA = intA.padStart(maxInt, '0');
+            const pIntB = intB.padStart(maxInt, '0');
+            const pFracA = fracA.padEnd(maxFrac, '0');
+            const pFracB = fracB.padEnd(maxFrac, '0');
+            const fullA = hasDecimal ? `${pIntA}.${pFracA}` : pIntA;
+            const fullB = hasDecimal ? `${pIntB}.${pFracB}` : pIntB;
+            const len = fullA.length;
+
+            const powers = [];
+            let p = maxInt - 1;
+            for (let i = 0; i < len; i++) {
+                if (fullA[i] === '.') powers.push(null);
+                else { powers.push(p); p--; }
+            }
+
+            const redRow = new Array(len).fill('');
+            const resRow = new Array(len).fill('');
+            const steps = [];
+            let carry = 0, stepNum = 1;
+
+            for (let i = len - 1; i >= 0; i--) {
+                if (fullA[i] === '.') {
+                    resRow[i] = '.';
+                    steps.push({
+                        step: stepNum++, colIdx: i, isDecimal: true, carryIn: carry, carryOut: carry, redVal: '', resVal: '.', ruleIdx: -1,
+                        pillLabel: `ধাপ ${toBn(stepNum - 1)} (দশমিক)`,
+                        title: `ধাপ ${toBn(stepNum - 1)}: দশমিক বিন্দু (.) বসানো`,
+                        html: `<p>দশমিকের সোজাসুজি উত্তরের ঘরে একটি দশমিক বিন্দু (<span class="mono-digit font-bold text-amber-600">.</span>) বসাতে হবে। হাতে থাকা <strong>Carry = ${carry}</strong> পরবর্তী বামের ঘরে চলে যাবে।</p>`,
+                        shortNote: `<strong>ধাপ ${toBn(stepNum - 1)} (দশমিক বিন্দু):</strong> দশমিকের সোজাসুজি উত্তরের ঘরে দশমিক বিন্দু (<span class="mono-digit font-bold text-amber-600">.</span>) বসানো হলো।`
+                    });
+                    continue;
+                }
+
+                const topBit = parseInt(fullA[i], 10);
+                const botBit = parseInt(fullB[i], 10);
+                const carryIn = carry;
+                let effectiveBot = botBit, addCarry = 0, redVal = '';
+
+                if (carryIn === 1) {
+                    const sum = botBit + 1;
+                    if (sum === 1) { effectiveBot = 1; redVal = '1'; addCarry = 0; }
+                    else { effectiveBot = 0; redVal = '0'; addCarry = 1; }
+                    redRow[i] = redVal;
+                }
+
+                let diff = 0, subCarry = 0, ruleIdx = 0;
+                if (topBit === 0 && effectiveBot === 0) { diff = 0; subCarry = 0; ruleIdx = 0; }
+                else if (topBit === 0 && effectiveBot === 1) { diff = 1; subCarry = 1; ruleIdx = 1; }
+                else if (topBit === 1 && effectiveBot === 0) { diff = 1; subCarry = 0; ruleIdx = 2; }
+                else { diff = 0; subCarry = 0; ruleIdx = 3; }
+
+                resRow[i] = String(diff);
+                const carryOut = addCarry + subCarry;
+                carry = carryOut;
+
+                const powVal = powers[i];
+                const placeLabel = `2<sup>${powVal}</sup> (${Math.pow(2, powVal)})`;
+                let descHtml = '', shortNote = `<strong>ধাপ ${toBn(stepNum)} (${placeLabel}):</strong> `;
+                if (carryIn === 1) {
+                    if (addCarry === 1) {
+                        descHtml += `<p>নিচের অঙ্ক <span class="mono-digit font-bold">${botBit}</span> + আগের Carry <span class="mono-digit font-bold text-red-600">1</span> = <span class="mono-digit font-bold">10</span> (লাল রঙের <span class="mono-digit font-bold text-red-600">0</span> বসবে, এবং হাতে নতুন <strong>Carry = 1</strong> থাকবে)।</p>`;
+                        shortNote += `নিচের <span class="mono-digit font-bold">${botBit}</span> + Carry <span class="mono-digit font-bold text-red-600">1</span> = <span class="mono-digit font-bold">10</span> (লাল <span class="mono-digit font-bold text-red-600">0</span>, Carry 1)। `;
+                    } else {
+                        descHtml += `<p>নিচের অঙ্ক <span class="mono-digit font-bold">${botBit}</span> + আগের Carry <span class="mono-digit font-bold text-red-600">1</span> = লাল রঙের <span class="mono-digit font-bold text-red-600">1</span>।</p>`;
+                        shortNote += `নিচের <span class="mono-digit font-bold">${botBit}</span> + Carry <span class="mono-digit font-bold text-red-600">1</span> = লাল <span class="mono-digit font-bold text-red-600">1</span>। `;
+                    }
+                    descHtml += `<p class="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 mono-digit font-bold text-slate-800">ওপরের ${topBit} - লাল ${effectiveBot} = <span class="text-emerald-700 text-lg">${diff}</span> &nbsp;(পরবর্তী Carry = <span class="text-red-600">${carryOut}</span>)</p>`;
+                    shortNote += `এখন <span class="mono-digit font-bold">${topBit} - ${effectiveBot} = <span class="text-emerald-700">${diff}</span></span>`;
+                } else {
+                    descHtml += `<p>ওপরের অঙ্ক <span class="mono-digit font-bold">${topBit}</span> এবং নিচের অঙ্ক <span class="mono-digit font-bold">${botBit}</span> (আগের কোনো ক্যারি নেই)।</p>`;
+                    descHtml += `<p class="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 mono-digit font-bold text-slate-800">${topBit} - ${botBit} = <span class="text-emerald-700 text-lg">${diff}</span> &nbsp;(হাতে থাকবে Carry = <span class="text-red-600">${carryOut}</span>)</p>`;
+                    shortNote += `ওপরের <span class="mono-digit font-bold">${topBit} - ${botBit} = <span class="text-emerald-700">${diff}</span></span>`;
+                }
+                if (carryOut === 1) shortNote += ` <span class="text-xs font-semibold text-red-600">(Carry = 1)</span>`;
+
+                steps.push({ step: stepNum++, colIdx: i, isDecimal: false, carryIn, carryOut, redVal, resVal: String(diff), ruleIdx, pillLabel: `ধাপ ${toBn(stepNum - 1)}`, title: `ধাপ ${toBn(stepNum - 1)}: স্থানীয় মান ${placeLabel}`, html: descHtml, shortNote });
+            }
+
+            const resStr = resRow.join('');
+            return { mode: 'sub', rawA, rawB, fullA, fullB, redRow, resRow, resStr, powers, steps, decA: binaryToDecimal(rawA), decB: binaryToDecimal(rawB), decRes: binaryToDecimal(resStr) };
+        }
+
+        function switchMode(mode) {
+            if (autoPlayTimer) toggleAutoPlay();
+            currentMode = mode;
+            currentStep = 0;
+
+            const btnAdd = document.getElementById('mode-btn-add');
+            const btnSub = document.getElementById('mode-btn-sub');
+            const brandIcon = document.getElementById('brand-icon');
+            const subtitle = document.getElementById('header-subtitle');
+            const addPresetsBar = document.getElementById('add-presets-bar');
+
+            if (mode === 'add') {
+                btnAdd.className = 'flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md';
+                btnSub.className = 'flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+                brandIcon.textContent = '+';
+                brandIcon.className = 'w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center font-mono font-bold text-xl shadow-md shrink-0 transition-all duration-300';
+                subtitle.textContent = 'ধাপে ধাপে বাইনারি যোগের (Carry) ভিজ্যুয়াল ব্যাখ্যা, দশমিক যাচাইকরণ ও অনুশীলন';
+                addPresetsBar.classList.remove('hidden');
+                const p = addPresets[currentAddPresetIdx];
+                activeModel = computeBinaryAddition(p.a, p.b);
+            } else {
+                btnSub.className = 'flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-md';
+                btnAdd.className = 'flex-1 md:flex-none px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+                brandIcon.textContent = '−';
+                brandIcon.className = 'w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center font-mono font-bold text-xl shadow-md shrink-0 transition-all duration-300';
+                subtitle.textContent = 'ক্যারি-যুক্ত (Carry-to-Subtrahend) পদ্ধতিতে বাইনারি বিয়োগের ব্যাখ্যা ও অনুশীলন';
+                addPresetsBar.classList.add('hidden');
+                activeModel = computeBinarySubtraction(subDefault.a, subDefault.b);
+            }
+
+            updateThemeElements();
+            renderRulesPanel();
+            renderVisualizerGrid();
+            renderStepPills();
+            updateVisualizerState();
+            renderDecimalVerification();
+            setupSandboxForMode();
+        }
+
+        function selectAddPreset(idx) {
+            if (autoPlayTimer) toggleAutoPlay();
+            currentAddPresetIdx = idx;
+            currentStep = 0;
+            [0, 1].forEach(i => {
+                const btn = document.getElementById(`add-preset-${i}`);
+                btn.className = i === idx
+                    ? 'px-3 py-1.5 rounded-lg text-xs mono-digit font-bold transition-all cursor-pointer bg-indigo-600 text-white shadow-sm'
+                    : 'px-3 py-1.5 rounded-lg text-xs mono-digit font-bold transition-all cursor-pointer bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100';
+            });
+            const p = addPresets[idx];
+            activeModel = computeBinaryAddition(p.a, p.b);
+            renderVisualizerGrid();
+            renderStepPills();
+            updateVisualizerState();
+            renderDecimalVerification();
+        }
+
+        function updateThemeElements() {
+            const isAdd = currentMode === 'add';
+            document.getElementById('step-counter-badge').className = isAdd
+                ? 'self-start sm:self-auto px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 shrink-0'
+                : 'self-start sm:self-auto px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs sm:text-sm border border-emerald-200 shrink-0';
+            document.getElementById('progress-bar').className = isAdd
+                ? 'h-full bg-indigo-600 rounded-full transition-all duration-300'
+                : 'h-full bg-emerald-600 rounded-full transition-all duration-300';
+            document.getElementById('btn-next').className = isAdd
+                ? 'px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
+                : 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer';
+            document.getElementById('exp-dot').className = isAdd
+                ? 'w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse'
+                : 'w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse';
+            document.getElementById('btn-sandbox-calc').className = isAdd
+                ? 'w-full px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-sm transition-colors cursor-pointer'
+                : 'w-full px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-sm transition-colors cursor-pointer';
+            switchTab(currentTab);
+        }
+
+        function switchTab(tabName) {
+            if (autoPlayTimer && tabName !== 'visualizer') toggleAutoPlay();
+            currentTab = tabName;
+            const isAdd = currentMode === 'add';
+            const activeCls = isAdd ? 'bg-indigo-600 text-white shadow-sm' : 'bg-emerald-600 text-white shadow-sm';
+            const inactiveCls = 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70';
+
+            ['visualizer', 'decimal', 'sandbox'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.className = `tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${activeCls}`;
+                    btn.setAttribute('aria-selected', 'true');
+                } else {
+                    view.classList.add('hidden');
+                    btn.className = `tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${inactiveCls}`;
+                    btn.setAttribute('aria-selected', 'false');
+                }
+            });
+        }
+
+        function renderRulesPanel() {
+            const title = document.getElementById('rules-title');
+            const container = document.getElementById('rules-container');
+            const tip = document.getElementById('rules-tip');
+
+            if (currentMode === 'add') {
+                title.textContent = 'বাইনারি যোগের মূল নিয়ম';
+                const addRules = [
+                    { eq: '0 + 0 = 0', carry: 'Carry 0', isCarry: false },
+                    { eq: '0 + 1 = 1', carry: 'Carry 0', isCarry: false },
+                    { eq: '1 + 0 = 1', carry: 'Carry 0', isCarry: false },
+                    { eq: '1 + 1 = 0', carry: 'Carry 1', isCarry: true },
+                    { eq: '1 + 1 + 1 = 1', carry: 'Carry 1', isCarry: true }
+                ];
+                container.innerHTML = addRules.map((r, i) => `
+                    <div id="rule-${i}" class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between transition-all duration-200 cursor-default">
+                        <span class="font-bold text-slate-800">${r.eq}</span>
+                        <span class="font-sans text-xs ${r.isCarry ? 'font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-md border border-red-200' : 'text-slate-500'}">${r.carry}</span>
+                    </div>
+                `).join('');
+                tip.className = 'mt-4 p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900 leading-relaxed';
+                tip.innerHTML = `<strong>মনে রাখুন:</strong> বাইনারিতে <span class="mono-digit font-bold">1 + 1 = 10<sub>2</sub></span> (বসবে 0, হাতে 1) এবং <span class="mono-digit font-bold">1 + 1 + 1 = 11<sub>2</sub></span> (বসবে 1, হাতে 1)। হাতে থাকা ক্যারি বামের ঘরের ওপরে লাল রঙে যোগ হয়।`;
+            } else {
+                title.textContent = 'বাইনারি বিয়োগের মূল নিয়ম';
+                const subRules = [
+                    { eq: '0 - 0 = 0', carry: 'Carry 0', isCarry: false },
+                    { eq: '0 - 1 = 1', carry: 'Carry 1', isCarry: true },
+                    { eq: '1 - 0 = 1', carry: 'Carry 0', isCarry: false },
+                    { eq: '1 - 1 = 0', carry: 'Carry 0', isCarry: false }
+                ];
+                container.innerHTML = subRules.map((r, i) => `
+                    <div id="rule-${i}" class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between transition-all duration-200 cursor-default">
+                        <span class="font-bold text-slate-800">${r.eq}</span>
+                        <span class="font-sans text-xs ${r.isCarry ? 'font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-md border border-red-200' : 'text-slate-500'}">${r.carry}</span>
+                    </div>
+                `).join('');
+                tip.className = 'mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-xs text-emerald-900 leading-relaxed';
+                tip.innerHTML = `<strong>মনে রাখুন:</strong> নিচের অঙ্ক <span class="mono-digit font-bold">1</span>-এর সাথে আগের ক্যারি <span class="mono-digit font-bold">1</span> যোগ করলে হয় <span class="mono-digit font-bold">10</span> (লাল রঙের <span class="mono-digit font-bold text-red-600">0</span> বসবে এবং হাতে নতুন <strong>Carry = 1</strong> থাকবে)।`;
+            }
+        }
+
+        function renderVisualizerGrid() {
+            const m = activeModel;
+            const isAdd = m.mode === 'add';
+            const len = m.fullA.length;
+
+            document.getElementById('viz-example-title').innerHTML = isAdd
+                ? `উদাহরণ: <span class="mono-digit text-indigo-700">${m.rawA} + ${m.rawB}</span>`
+                : `উদাহরণ: <span class="mono-digit text-emerald-700">${m.rawA} - ${m.rawB}</span>`;
+            document.getElementById('viz-example-subtitle').textContent = isAdd
+                ? 'ডানদিক থেকে বামদিকে প্রতিটি ঘরের যোগ দেখুন (ওপরের লাল অঙ্ক = হাতে থাকা Carry)'
+                : 'ডানদিক থেকে বামদিকে প্রতিটি ঘরের বিয়োগ দেখুন (নিচের লাল অঙ্ক = নিচের অঙ্ক + আগের ক্যারি)';
+
+            const gridStyle = `grid-template-columns: 76px repeat(${len}, minmax(36px, 1fr));`;
+            let html = `<div class="grid gap-1 text-center mb-2 text-xs font-semibold text-slate-400" style="${gridStyle}"><div class="py-1 text-right pr-2">স্থানীয় মান</div>`;
+            for (let i = 0; i < len; i++) {
+                const pw = m.powers[i];
+                html += pw === null ? `<div id="hdr-${i}" class="py-1 rounded-lg text-amber-600 font-bold">.</div>` : `<div id="hdr-${i}" class="py-1 rounded-lg mono-digit">2<sup>${pw}</sup></div>`;
+            }
+            html += `</div><div class="grid gap-1 text-center items-center mono-digit text-2xl sm:text-3xl font-bold" style="${gridStyle}">`;
+
+            if (isAdd) {
+                html += `<div class="text-[11px] font-sans font-bold text-red-600 text-right pr-2 leading-tight">হাতে থাকা<br>(Carry)</div>`;
+                for (let i = 0; i < len; i++) html += `<div id="cell-red-${i}" class="py-1.5 rounded-lg text-red-600 text-lg sm:text-xl min-h-[38px] flex items-center justify-center"></div>`;
+            }
+
+            html += `<div class="text-xs font-sans font-medium text-slate-400 text-right pr-2">১ম সংখ্যা</div>`;
+            for (let i = 0; i < len; i++) {
+                const ch = m.fullA[i];
+                const isLeadingZero = isAdd && i === 0 && ch === '0';
+                html += `<div id="cell-top-${i}" class="py-2 rounded-lg ${ch === '.' ? 'text-amber-600' : (isLeadingZero ? 'text-slate-300' : 'text-slate-800')}">${ch}</div>`;
+            }
+
+            html += `<div class="text-xl font-sans font-bold ${isAdd ? 'text-indigo-600' : 'text-emerald-600'} text-right pr-2">${isAdd ? '(+)' : '(-)'}</div>`;
+            for (let i = 0; i < len; i++) {
+                const ch = m.fullB[i];
+                const isLeadingZero = (i === 0 && ch === '0' && (isAdd || m.rawB.split('.')[0].length < m.rawA.split('.')[0].length));
+                html += `<div id="cell-bot-${i}" class="py-2 rounded-lg ${ch === '.' ? 'text-amber-600' : (isLeadingZero ? 'text-slate-300' : 'text-slate-800')}">${ch}</div>`;
+            }
+
+            if (!isAdd) {
+                html += `<div class="text-[11px] font-sans font-bold text-red-600 text-right pr-2 leading-tight">নতুন মান<br>(+Carry)</div>`;
+                for (let i = 0; i < len; i++) html += `<div id="cell-red-${i}" class="py-1.5 rounded-lg text-red-600 text-lg sm:text-xl min-h-[38px] flex items-center justify-center"></div>`;
+            }
+
+            const resColor = isAdd ? 'text-indigo-700' : 'text-emerald-700';
+            html += `</div><div class="my-2 border-b-[3px] border-slate-800 rounded-full"></div>`;
+            html += `<div class="grid gap-1 text-center items-center mono-digit text-2xl sm:text-3xl font-bold" style="${gridStyle}"><div class="text-xs font-sans font-bold ${resColor} text-right pr-2">${isAdd ? 'যোগফল' : 'বিয়োগফল'}</div>`;
+            for (let i = 0; i < len; i++) {
+                html += `<div id="cell-res-${i}" class="py-2 rounded-lg ${m.fullA[i] === '.' ? 'text-amber-600' : resColor} min-h-[48px] flex items-center justify-center"></div>`;
+            }
+            html += `</div>`;
+            document.getElementById('viz-grid-container').innerHTML = html;
+        }
+
+        function renderStepPills() {
+            const container = document.getElementById('step-pills-container');
+            container.innerHTML = '';
+            activeModel.steps.forEach(s => {
+                const btn = document.createElement('button');
+                btn.id = `pill-${s.step}`;
+                btn.textContent = s.pillLabel;
+                btn.onclick = () => goToStep(s.step);
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                container.appendChild(btn);
+            });
+        }
+
+        function updateVisualizerState() {
+            const m = activeModel, total = m.steps.length, isAdd = m.mode === 'add', len = m.fullA.length;
+            document.getElementById('step-counter-badge').textContent = `ধাপ ${toBn(currentStep)} / ${toBn(total)}`;
+            document.getElementById('progress-bar').style.width = `${(currentStep / total) * 100}%`;
+            document.getElementById('btn-prev').disabled = (currentStep === 0);
+            document.getElementById('btn-next').disabled = (currentStep === total);
+
+            for (let c = 0; c < len; c++) {
+                document.getElementById(`hdr-${c}`).classList.remove('bg-amber-500', 'text-white');
+                ['top', 'bot', 'red', 'res'].forEach(r => {
+                    const el = document.getElementById(`cell-${r}-${c}`);
+                    if (el) el.classList.remove('col-active');
+                });
+                const redEl = document.getElementById(`cell-red-${c}`);
+                if (redEl) redEl.textContent = '';
+                document.getElementById(`cell-res-${c}`).textContent = '';
+            }
+
+            const ruleCount = isAdd ? 5 : 4;
+            for (let r = 0; r < ruleCount; r++) {
+                const el = document.getElementById(`rule-${r}`);
+                if (el) el.classList.remove('rule-active');
+            }
+
+            const activePillCls = isAdd ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+            const donePillCls = isAdd ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            m.steps.forEach(s => {
+                const pill = document.getElementById(`pill-${s.step}`);
+                pill.className = s.step === currentStep
+                    ? `px-2.5 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${activePillCls}`
+                    : s.step < currentStep
+                        ? `px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${donePillCls}`
+                        : 'px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+            });
+
+            for (let i = 0; i < currentStep; i++) {
+                const s = m.steps[i];
+                const redVal = isAdd ? s.carryDisplay : s.redVal;
+                const redEl = document.getElementById(`cell-red-${s.colIdx}`);
+                const resEl = document.getElementById(`cell-res-${s.colIdx}`);
+                if (redEl && redVal) {
+                    redEl.textContent = redVal;
+                    if (i === currentStep - 1) { redEl.classList.remove('animate-pop'); void redEl.offsetWidth; redEl.classList.add('animate-pop'); }
+                }
+                resEl.textContent = s.resVal;
+                if (i === currentStep - 1) { resEl.classList.remove('animate-pop'); void resEl.offsetWidth; resEl.classList.add('animate-pop'); }
+            }
+
+            if (currentStep === 0) {
+                document.getElementById('exp-title').textContent = "শুরু করতে 'পরের ধাপ' বাটনে ক্লিক করুন";
+                document.getElementById('exp-body').innerHTML = isAdd
+                    ? `<p>ডানদিক থেকে বামদিকে প্রতিটি ঘরের যোগ সম্পন্ন হবে। যেকোনো ঘরের যোগফল <span class="mono-digit font-bold">10<sub>2</sub></span> বা <span class="mono-digit font-bold">11<sub>2</sub></span> হলে হাতে থাকা <span class="font-bold text-red-600">ক্যারি (Carry = 1)</span> বামের ঘরের ওপরে লাল রঙে বসে যাবে।</p>`
+                    : `<p>ডানদিক থেকে বামদিকে প্রতিটি ঘরের বিয়োগ সম্পন্ন হবে। যখন হাতে <span class="font-bold text-red-600">ক্যারি (Carry = 1)</span> থাকবে, তখন সেটি বামের ঘরের <strong>নিচের অঙ্কের সাথে যোগ</strong> করে লাল রঙে নতুন মান হিসেবে বসবে।</p>`;
+                document.getElementById('carry-in-val').textContent = '0';
+                document.getElementById('carry-out-val').textContent = '0';
+            } else {
+                const active = m.steps[currentStep - 1], c = active.colIdx;
+                document.getElementById(`hdr-${c}`).classList.add('bg-amber-500', 'text-white');
+                ['top', 'bot', 'red', 'res'].forEach(r => {
+                    const el = document.getElementById(`cell-${r}-${c}`);
+                    if (el) el.classList.add('col-active');
+                });
+                document.getElementById('exp-title').innerHTML = active.title;
+                document.getElementById('exp-body').innerHTML = active.html;
+                document.getElementById('carry-in-val').textContent = active.carryIn;
+                document.getElementById('carry-out-val').textContent = active.carryOut;
+                if (active.ruleIdx >= 0) {
+                    const rEl = document.getElementById(`rule-${active.ruleIdx}`);
+                    if (rEl) rEl.classList.add('rule-active');
+                }
+            }
+        }
+
+        function nextStep() { if (currentStep < activeModel.steps.length) { currentStep++; updateVisualizerState(); } }
+        function prevStep() { if (currentStep > 0) { currentStep--; updateVisualizerState(); } }
+        function goToStep(stepNum) { if (autoPlayTimer) toggleAutoPlay(); currentStep = stepNum; updateVisualizerState(); }
+        function showAllSteps() { if (autoPlayTimer) toggleAutoPlay(); currentStep = activeModel.steps.length; updateVisualizerState(); }
+        function resetSteps() { if (autoPlayTimer) toggleAutoPlay(); currentStep = 0; updateVisualizerState(); }
+
+        function toggleAutoPlay() {
+            const btn = document.getElementById('btn-autoplay');
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+                btn.textContent = '▶ অটো প্লে';
+                btn.className = 'px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-sm transition-colors cursor-pointer';
+            } else {
+                if (currentStep === activeModel.steps.length) currentStep = 0;
+                nextStep();
+                btn.textContent = '⏸ বিরতি';
+                btn.className = 'px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-sm transition-colors cursor-pointer';
+                autoPlayTimer = setInterval(() => {
+                    if (currentStep < activeModel.steps.length) nextStep();
+                    else toggleAutoPlay();
+                }, 2000);
+            }
+        }
+
+        function renderDecimalVerification() {
+            const m = activeModel, isAdd = m.mode === 'add', opSymbol = isAdd ? '+' : '-', len = m.fullA.length;
+            document.getElementById('dec-title').textContent = isAdd ? 'দশমিক পদ্ধতিতে বাইনারি যোগের যাচাইকরণ' : 'দশমিক পদ্ধতিতে বাইনারি বিয়োগের যাচাইকরণ';
+
+            let tbl = `<table class="w-full min-w-[600px] border-collapse text-center"><thead><tr class="bg-slate-100 text-slate-600 text-xs sm:text-sm"><th class="p-3 text-left rounded-tl-xl font-bold">সংখ্যা / স্থানীয় মান</th>`;
+            for (let i = 0; i < len; i++) {
+                const pw = m.powers[i];
+                if (pw === null) tbl += `<th class="p-3 font-mono text-amber-600">.</th>`;
+                else tbl += `<th class="p-3 font-mono">2<sup>${pw}</sup><br><span class="${pw >= 0 ? 'text-indigo-600' : 'text-blue-600'} font-bold">${Math.pow(2, pw)}</span></th>`;
+            }
+            tbl += `<th class="p-3 rounded-tr-xl font-bold text-slate-800">দশমিক মান</th></tr></thead><tbody class="divide-y divide-slate-200 mono-digit text-base sm:text-lg">`;
+
+            const makeRow = (label, str, decVal, highlightCls, rowBg = 'hover:bg-slate-50') => {
+                let r = `<tr class="${rowBg} transition-colors"><td class="p-3 text-left font-sans text-sm font-semibold text-slate-700">${label}</td>`;
+                for (let i = 0; i < len; i++) {
+                    const ch = str[i];
+                    if (ch === '.') r += `<td class="p-3 text-amber-600 font-bold">.</td>`;
+                    else if (ch === '1') r += `<td class="p-3 font-bold ${highlightCls}">1</td>`;
+                    else r += `<td class="p-3 text-slate-300">0</td>`;
+                }
+                return r + `<td class="p-3 font-bold text-slate-900 bg-slate-50">${decVal.toFixed(2)}<sub>10</sub></td></tr>`;
+            };
+
+            tbl += makeRow('১ম সংখ্যা', m.fullA, m.decA, 'text-indigo-700 bg-indigo-50/50');
+            tbl += makeRow('২য় সংখ্যা', m.fullB, m.decB, 'text-blue-700 bg-blue-50/50');
+            tbl += makeRow(isAdd ? 'যোগফল (উত্তর)' : 'বিয়োগফল (উত্তর)', m.resStr, m.decRes, 'text-emerald-700 bg-emerald-100/60', 'bg-emerald-50/40 font-bold');
+            tbl += `</tbody></table>`;
+            document.getElementById('dec-table-container').innerHTML = tbl;
+
+            const breakdown = (str) => {
+                const terms = [];
+                for (let i = 0; i < len; i++) if (str[i] === '1') terms.push(Math.pow(2, m.powers[i]));
+                return terms.length ? terms.join(' + ') : '0';
+            };
+
+            document.getElementById('dec-cards-container').innerHTML = `
+                <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 hover-card-fx">
+                    <div class="text-xs font-bold text-indigo-700 mb-1">১ম সংখ্যার দশমিক মান</div>
+                    <div class="mono-digit text-sm font-bold text-slate-800 mb-2">(${m.rawA})<sub>2</sub></div>
+                    <div class="mono-digit text-xs sm:text-sm text-slate-600">= ${breakdown(m.fullA)}<br>= <strong class="text-indigo-700 text-base">${m.decA.toFixed(2)}<sub>10</sub></strong></div>
+                </div>
+                <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 hover-card-fx">
+                    <div class="text-xs font-bold text-blue-700 mb-1">২য় সংখ্যার দশমিক মান</div>
+                    <div class="mono-digit text-sm font-bold text-slate-800 mb-2">(${m.rawB})<sub>2</sub></div>
+                    <div class="mono-digit text-xs sm:text-sm text-slate-600">= ${breakdown(m.fullB)}<br>= <strong class="text-blue-700 text-base">${m.decB.toFixed(2)}<sub>10</sub></strong></div>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 hover-card-fx">
+                    <div class="text-xs font-bold text-emerald-700 mb-1">${isAdd ? 'যোগফল' : 'বিয়োগফল'} ও যাচাই</div>
+                    <div class="mono-digit text-sm font-bold text-slate-800 mb-2">${m.decA.toFixed(2)} ${opSymbol} ${m.decB.toFixed(2)} = ${m.decRes.toFixed(2)}<sub>10</sub></div>
+                    <div class="mono-digit text-xs sm:text-sm text-slate-600">(${m.resStr})<sub>2</sub> = ${breakdown(m.resStr)}<br>= <strong class="text-emerald-700 text-base">${m.decRes.toFixed(2)}<sub>10</sub> (সঠিক ✓)</strong></div>
+                </div>
+            `;
+        }
+
+        function setupSandboxForMode() {
+            const isAdd = currentMode === 'add';
+            document.getElementById('sandbox-heading').textContent = isAdd ? 'নিজের বাইনারি যোগ চর্চা করুন' : 'নিজের বাইনারি বিয়োগ চর্চা করুন';
+            document.getElementById('label-num1').textContent = isAdd ? '১ম বাইনারি সংখ্যা' : '১ম বাইনারি সংখ্যা (বড় সংখ্যা)';
+            document.getElementById('label-num2').textContent = isAdd ? '২য় বাইনারি সংখ্যা' : '২য় বাইনারি সংখ্যা (ছোট সংখ্যা)';
+            document.getElementById('sandbox-grid-title').textContent = isAdd ? 'সমাধানের গ্রিড (ওপরের লাল অঙ্ক = হাতে থাকা Carry)' : 'সমাধানের গ্রিড (নিচের লাল অঙ্ক = নিচের অঙ্ক + আগের ক্যারি)';
+
+            const presets = isAdd
+                ? [['101001.00', '11001.11'], ['1101.11', '1011.11'], ['10110.10', '1101.01'], ['1111', '1011']]
+                : [['101001.00', '11001.11'], ['10110.10', '1101.11'], ['10000.00', '101.01'], ['11101', '10110']];
+            const sym = isAdd ? '+' : '-';
+            document.getElementById('sandbox-presets').innerHTML = `<span class="text-xs font-semibold text-slate-500">দ্রুত উদাহরণ:</span>` +
+                presets.map(([a, b]) => `<button onclick="setSandboxPreset('${a}', '${b}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-xs mono-digit font-semibold transition-colors cursor-pointer">${a} ${sym} ${b}</button>`).join('');
+            document.getElementById('input-num1').value = presets[0][0];
+            document.getElementById('input-num2').value = presets[0][1];
+            runSandbox();
+        }
+
+        function setSandboxPreset(a, b) {
+            document.getElementById('input-num1').value = a;
+            document.getElementById('input-num2').value = b;
+            runSandbox();
+        }
+
+        function runSandbox() {
+            const errBox = document.getElementById('sandbox-error');
+            errBox.classList.add('hidden');
+            try {
+                const raw1 = document.getElementById('input-num1').value.trim();
+                const raw2 = document.getElementById('input-num2').value.trim();
+                if (!/^[01]+(\.[01]+)?$/.test(raw1) || !/^[01]+(\.[01]+)?$/.test(raw2)) {
+                    throw new Error('দয়া করে সঠিক বাইনারি সংখ্যা লিখুন (কেবল 0, 1 এবং সর্বোচ্চ একটি দশমিক বিন্দু ব্যবহার করুন)।');
+                }
+                const isAdd = currentMode === 'add';
+                if (!isAdd && binaryToDecimal(raw1) < binaryToDecimal(raw2)) {
+                    throw new Error('বিয়োগের ক্ষেত্রে ১ম সংখ্যাটি অবশ্যই ২য় সংখ্যার চেয়ে বড় বা সমান হতে হবে।');
+                }
+
+                const m = isAdd ? computeBinaryAddition(raw1, raw2) : computeBinarySubtraction(raw1, raw2);
+                const len = m.fullA.length;
+                const gridStyle = `grid-template-columns: 72px repeat(${len}, minmax(30px, 1fr));`;
+                let g = `<div class="inline-block min-w-full"><div class="grid gap-1 text-center items-center mono-digit text-xl sm:text-2xl font-bold" style="${gridStyle}">`;
+                if (isAdd) {
+                    g += `<div class="text-[11px] font-sans font-bold text-red-600 text-right pr-2">Carry</div>`;
+                    for (let i = 0; i < len; i++) g += `<div class="py-1 text-red-600 text-base sm:text-lg">${m.redRow[i] || ''}</div>`;
+                }
+                g += `<div class="text-xs font-sans font-medium text-slate-400 text-right pr-2">১ম সংখ্যা</div>`;
+                for (let i = 0; i < len; i++) g += `<div class="py-1.5 ${m.fullA[i] === '.' ? 'text-amber-600' : (isAdd && i === 0 && m.fullA[i] === '0' ? 'text-slate-300' : 'text-slate-800')}">${m.fullA[i]}</div>`;
+                g += `<div class="text-lg font-sans font-bold ${isAdd ? 'text-indigo-600' : 'text-emerald-600'} text-right pr-2">${isAdd ? '(+)' : '(-)'}</div>`;
+                for (let i = 0; i < len; i++) g += `<div class="py-1.5 ${m.fullB[i] === '.' ? 'text-amber-600' : (isAdd && i === 0 && m.fullB[i] === '0' ? 'text-slate-300' : 'text-slate-800')}">${m.fullB[i]}</div>`;
+                if (!isAdd) {
+                    g += `<div class="text-[11px] font-sans font-bold text-red-600 text-right pr-2">নতুন মান</div>`;
+                    for (let i = 0; i < len; i++) g += `<div class="py-1 text-red-600 text-base sm:text-lg">${m.redRow[i] || ''}</div>`;
+                }
+                g += `</div><div class="my-1.5 border-b-[3px] border-slate-800 rounded-full"></div><div class="grid gap-1 text-center items-center mono-digit text-xl sm:text-2xl font-bold" style="${gridStyle}"><div class="text-xs font-sans font-bold ${isAdd ? 'text-indigo-700' : 'text-emerald-700'} text-right pr-2">উত্তর</div>`;
+                for (let i = 0; i < len; i++) g += `<div class="py-1.5 ${m.resRow[i] === '.' ? 'text-amber-600' : (isAdd ? 'text-indigo-700' : 'text-emerald-700')}">${m.resRow[i]}</div>`;
+                g += `</div></div>`;
+
+                document.getElementById('sandbox-grid-container').innerHTML = g;
+                document.getElementById('sandbox-steps-list').innerHTML = m.steps.map(s => `<li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-indigo-300 transition leading-relaxed">${s.shortNote}</li>`).join('');
+
+                const sym = isAdd ? '+' : '-';
+                const decExpected = Number((isAdd ? m.decA + m.decB : m.decA - m.decB).toFixed(6));
+                const decActual = Number(m.decRes.toFixed(6));
+                document.getElementById('sandbox-decimal-card').innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <h4 class="font-bold text-emerald-900 text-sm sm:text-base">দশমিক পদ্ধতিতে যাচাই</h4>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-xs font-bold">সঠিক ✓</span>
+                    </div>
+                    <div class="mono-digit text-xs sm:text-sm text-emerald-950 space-y-1">
+                        <div>(${raw1})<sub>2</sub> = <strong>${m.decA}<sub>10</sub></strong></div>
+                        <div>(${raw2})<sub>2</sub> = <strong>${m.decB}<sub>10</sub></strong></div>
+                        <div class="pt-1 border-t border-emerald-200">${m.decA} ${sym} ${m.decB} = <strong>${decExpected}<sub>10</sub></strong> &nbsp;⇔&nbsp; (${m.resStr})<sub>2</sub> = <strong>${decActual}<sub>10</sub></strong></div>
+                    </div>
+                `;
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.replace('#', '');
+            if (hash === 'sub') {
+                switchMode('sub');
+            } else {
+                switchMode('add');
+                if (['decimal', 'sandbox', 'visualizer'].includes(hash)) {
+                    switchTab(hash);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

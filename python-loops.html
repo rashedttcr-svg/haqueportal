@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>পাইথন লুপ কন্ট্রোল স্টেটমেন্ট এর ধারণা (বাস্তব উদাহরণ সহ)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Shared Hub Styles -->
+    <link rel="stylesheet" href="../css/portal.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                        mono: ['"Fira Code"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+            background-attachment: fixed;
+            color: #0f172a;
+        }
+        .page-enter {
+            animation: pageFadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes pageFadeSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .term-line {
+            animation: termPop 0.25s ease-out forwards;
+        }
+        @keyframes termPop {
+            from { opacity: 0; transform: translateX(-8px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .syn-kw  { color: #f472b6; font-weight: 600; }
+        .syn-fn  { color: #60a5fa; }
+        .syn-num { color: #fbbf24; }
+        .syn-str { color: #4ade80; }
+        .syn-cm  { color: #94a3b8; font-style: italic;}
+        .syn-op  { color: #38bdf8; }
+        .syn-var { color: #f1f5f9; }
+        .code-line {
+            border-left: 3px solid transparent;
+            transition: background-color 0.2s ease, border-left-color 0.2s ease;
+        }
+        .code-line:hover { background-color: rgba(255, 255, 255, 0.09); }
+        .code-line .line-tip {
+            opacity: 0; visibility: hidden; transform: translateY(4px); transition: all 0.2s ease;
+        }
+        .code-line:hover .line-tip {
+            opacity: 1; visibility: visible; transform: translateY(0);
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #e0f2fe; }
+        ::-webkit-scrollbar-thumb { background: #7dd3fc; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-sky-300/60 selection:text-sky-950">
+
+    <!-- Top Sticky Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/85 backdrop-blur-xl border-b border-sky-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group cursor-pointer">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 p-[1.5px] shadow-md group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
+                            <i class="fa-brands fa-python text-sky-600 text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="hidden sm:block">
+                        <span class="block text-sm font-bold text-slate-900 leading-tight">পাইথন লুপ গাইড</span>
+                        <span class="block text-[11px] text-sky-700 font-medium">বাস্তব উদাহরণ সহ</span>
+                    </div>
+                </button>
+                <nav id="desktop-nav" class="hidden lg:flex items-center gap-1.5"></nav>
+                <button onclick="toggleMobileMenu()" aria-label="মেনু" class="lg:hidden p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100 transition cursor-pointer">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-nav" class="hidden lg:hidden border-t border-sky-200 bg-white/95 backdrop-blur-xl px-4 py-3 space-y-1.5 shadow-lg"></div>
+    </header>
+
+    <!-- Main Dynamic View Area -->
+    <main id="app-view" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 page-enter"></main>
+
+    <!-- Footer -->
+    <footer class="mt-12 border-t border-sky-200/90 bg-white/75 backdrop-blur-md py-6 px-4 text-center">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-600">
+            <p>
+                <i class="fa-solid fa-book-open text-sky-600 mr-1.5"></i>
+                তথ্যসূত্র: <span class="text-slate-900 font-semibold">Python অফিসিয়াল ডকুমেন্টেশন</span>, <span class="text-slate-900 font-semibold">W3Schools</span> ও প্রদত্ত তথ্যপত্র
+            </p>
+            <p class="text-slate-500">
+                <i class="fa-solid fa-computer-mouse mr-1 text-sky-600"></i>
+                প্রতিটি কোড লাইনে হোভার করে বাংলা ব্যাখ্যা দেখুন
+            </p>
+        </div>
+    </footer>
+
+    <!-- Shared Hub Nav Script -->
+    <script src="../js/portal.js"></script>
+
+    <script>
+        const pagesOrder = ['home', 'while', 'break', 'continue', 'pass', 'nested'];
+
+        const topics = {
+            while: {
+                id: 'while',
+                navLabel: 'while লুপ',
+                title: 'while লুপ',
+                shortDesc: 'নির্দিষ্ট শর্ত মিথ্যা প্রমাণিত না হওয়া পর্যন্ত কোড ব্লক বারবার চালাতে while লুপ ব্যবহৃত হয়।',
+                icon: 'fa-rotate',
+                theme: {
+                    hex: '#0284c7',
+                    navActive: 'bg-sky-100 text-sky-800 border-sky-300 shadow-sm',
+                    cardBorder: 'border-sky-200 hover:border-sky-400',
+                    gradientText: 'from-sky-700 to-blue-600',
+                    badge: 'bg-sky-100 text-sky-800 border-sky-200',
+                    btn: 'bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white shadow-sky-500/25',
+                    bulletBg: 'bg-sky-50/90 border-sky-200',
+                    bulletNum: 'bg-sky-600 text-white',
+                    realCard: 'from-white via-sky-50/70 to-blue-50/60 border-sky-200',
+                    termBadge: 'bg-sky-500/20 text-sky-200 border-sky-400/40'
+                },
+                definition: 'while লুপ একটি নির্দিষ্ট শর্ত (condition) সত্য থাকা পর্যন্ত বারবার চলতে থাকে। শর্তটি যখন মিথ্যা (False) প্রমাণিত হয়, তখন লুপটি বন্ধ হয়ে যায়। এটি তখনই ব্যবহার করা হয় যখন আগে থেকে ঠিক কতবার লুপ ঘুরবে তা জানা থাকে না।',
+                docExample: {
+                    filename: 'while_basic.py',
+                    title: 'ডকুমেন্টের মূল উদাহরণ: ১ থেকে ৫ পর্যন্ত সংখ্যা প্রিন্ট করা',
+                    code: [
+                        { n: 1, h: '<span class="syn-cm"># 1 থেকে 5 পর্যন্ত সংখ্যা প্রিন্ট করা</span>', t: 'প্রোগ্রামের উদ্দেশ্য বোঝাতে ব্যবহৃত কমেন্ট।' },
+                        { n: 2, h: '<span class="syn-var">i</span> <span class="syn-op">=</span> <span class="syn-num">1</span>', t: 'কাউন্টার ভেরিয়েবল i এর প্রাথমিক মান 1 রাখা হলো।' },
+                        { n: 3, h: '<span class="syn-kw">while</span> <span class="syn-var">i</span> <span class="syn-op">&lt;=</span> <span class="syn-num">5</span><span class="syn-op">:</span>', t: 'শর্ত পরীক্ষা: i এর মান 5 বা তার কম হলে লুপটি চলবে।' },
+                        { n: 4, h: '    <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-var">i</span><span class="syn-op">)</span>', t: 'i এর বর্তমান মান টার্মিনালে প্রিন্ট করে।' },
+                        { n: 5, h: '    <span class="syn-var">i</span> <span class="syn-op">+=</span> <span class="syn-num">1</span>', t: 'প্রতি ধাপে i এর মান 1 করে বাড়ানো হয়, নাহলে অসীম লুপ হবে।' }
+                    ],
+                    output: ['1', '2', '3', '4', '5'],
+                    steps: [
+                        'প্রথমে i ভেরিয়েবলের মান 1 সেট করা হয়।',
+                        'while লুপ যাচাই করে i <= 5 শর্তটি সত্য কিনা।',
+                        'সত্য হলে print(i) দিয়ে মান প্রিন্ট করে এবং i এর মান 1 বৃদ্ধি করে।',
+                        'i এর মান 6 হলে শর্ত মিথ্যা হয়ে যায় এবং লুপটি বন্ধ হয়ে যায়।'
+                    ]
+                },
+                realExample: {
+                    filename: 'battery_charge.py',
+                    title: 'বাস্তব উদাহরণ: মোবাইল ব্যাটারি চার্জ হওয়া (১% থেকে ৫%)',
+                    context: 'ধরুন আপনার ফোন চার্জে দেওয়া আছে। যতক্ষণ ব্যাটারি লেভেল নির্ধারিত সীমায় (৫% সিমুলেশন) না পৌঁছাবে, ততক্ষণ চার্জিং প্রক্রিয়াটি চলতে থাকবে।',
+                    code: [
+                        { n: 1, h: '<span class="syn-cm"># মোবাইল চার্জিং সিমুলেশন</span>', t: 'ব্যাটারি চার্জের বাস্তব উদাহরণ।' },
+                        { n: 2, h: '<span class="syn-var">charge</span> <span class="syn-op">=</span> <span class="syn-num">1</span>', t: 'বর্তমান ব্যাটারি চার্জ 1% থেকে শুরু হলো।' },
+                        { n: 3, h: '<span class="syn-kw">while</span> <span class="syn-var">charge</span> <span class="syn-op">&lt;=</span> <span class="syn-num">5</span><span class="syn-op">:</span>', t: 'যতক্ষণ চার্জ 5% বা তার কম থাকবে ততক্ষণ চলবে।' },
+                        { n: 4, h: '    <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-str">f"চার্জ হচ্ছে: {charge}%"</span><span class="syn-op">)</span>', t: 'বর্তমান চার্জিং অবস্থা প্রিন্ট করে।' },
+                        { n: 5, h: '    <span class="syn-var">charge</span> <span class="syn-op">+=</span> <span class="syn-num">1</span>', t: 'প্রতি ধাপে চার্জ ১% করে বাড়ানো হলো।' },
+                        { n: 6, h: '<span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-str">"চার্জিং সম্পন্ন!"</span><span class="syn-op">)</span>', t: 'লুপ শেষ হলে চার্জিং সম্পন্ন বার্তা দেখায়।' }
+                    ],
+                    output: ['চার্জ হচ্ছে: 1%', 'চার্জ হচ্ছে: 2%', 'চার্জ হচ্ছে: 3%', 'চার্জ হচ্ছে: 4%', 'চার্জ হচ্ছে: 5%', 'চার্জিং সম্পন্ন!']
+                }
+            },
+            break: {
+                id: 'break',
+                navLabel: 'break স্টেটমেন্ট',
+                title: 'break স্টেটমেন্ট',
+                shortDesc: 'নির্দিষ্ট শর্ত পূরণ হওয়ার সাথে সাথে লুপের কার্যক্রম সম্পূর্ণ বন্ধ করে বেরিয়ে আসে।',
+                icon: 'fa-hand',
+                theme: {
+                    hex: '#e11d48',
+                    navActive: 'bg-rose-100 text-rose-800 border-rose-300 shadow-sm',
+                    cardBorder: 'border-rose-200 hover:border-rose-400',
+                    gradientText: 'from-rose-700 to-red-600',
+                    badge: 'bg-rose-100 text-rose-800 border-rose-200',
+                    btn: 'bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white shadow-rose-500/25',
+                    bulletBg: 'bg-rose-50/90 border-rose-200',
+                    bulletNum: 'bg-rose-600 text-white',
+                    realCard: 'from-white via-rose-50/70 to-red-50/60 border-rose-200',
+                    termBadge: 'bg-rose-500/20 text-rose-200 border-rose-400/40'
+                },
+                definition: 'break স্টেটমেন্ট লুপের কার্যক্রমকে তাৎক্ষণিকভাবে বন্ধ করে দেয় এবং প্রোগ্রামের নিয়ন্ত্রণ লুপের ঠিক পরের লাইনে নিয়ে যায়। বড় ডেটা থেকে কোনো কিছু খুঁজে পাওয়ার পর সময় বাঁচাতে এটি দারুণ কার্যকর।',
+                docExample: {
+                    filename: 'break_basic.py',
+                    title: 'ডকুমেন্টের মূল উদাহরণ: i == 3 হলে লুপ বন্ধ করা',
+                    code: [
+                        { n: 1, h: '<span class="syn-cm"># break স্টেটমেন্ট লুপ</span>', t: 'break স্টেটমেন্টের মূল উদাহরণ।' },
+                        { n: 2, h: '<span class="syn-kw">for</span> <span class="syn-var">i</span> <span class="syn-kw">in</span> <span class="syn-fn">range</span><span class="syn-op">(</span><span class="syn-num">1</span><span class="syn-op">,</span> <span class="syn-num">6</span><span class="syn-op">):</span>', t: '1 থেকে 5 পর্যন্ত লুপ ঘুরবে।' },
+                        { n: 3, h: '    <span class="syn-kw">if</span> <span class="syn-var">i</span> <span class="syn-op">==</span> <span class="syn-num">3</span><span class="syn-op">:</span>', t: 'i এর মান 3 এর সমান হয়েছে কিনা পরীক্ষা করছে।' },
+                        { n: 4, h: '        <span class="syn-kw">break</span>', t: '3 পাওয়ার সাথে সাথে পুরো লুপ থামিয়ে দেয়!' },
+                        { n: 5, h: '    <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-var">i</span><span class="syn-op">)</span>', t: 'লুপ বন্ধ না হওয়া পর্যন্ত i প্রিন্ট করে।' }
+                    ],
+                    output: ['1', '2'],
+                    steps: [
+                        'i এর মান 1 ও 2 হলে শর্ত মিথ্যা থাকে, তাই 1 এবং 2 প্রিন্ট হয়।',
+                        'i এর মান 3 হলে break কার্যকর হয় এবং লুপ তাৎক্ষণিক বন্ধ হয়ে যায়।',
+                        'ফলে 3, 4 ও 5 আর প্রিন্ট হয় না।'
+                    ]
+                },
+                realExample: {
+                    filename: 'book_search.py',
+                    title: 'বাস্তব উদাহরণ: লাইব্রেরিতে নির্দিষ্ট বই খোঁজা',
+                    context: 'বইয়ের তাক থেকে আপনি "পাইথন গাইড" বইটি খুঁজছেন। বইটি পাওয়ার সাথে সাথেই বাকি বইগুলো আর খোঁজার দরকার নেই—তাই break দিয়ে খোঁজা বন্ধ করা হয়।',
+                    code: [
+                        { n: 1, h: '<span class="syn-var">books</span> <span class="syn-op">=</span> <span class="syn-op">[</span><span class="syn-str">"বাংলা"</span><span class="syn-op">,</span> <span class="syn-str">"গণিত"</span><span class="syn-op">,</span> <span class="syn-str">"পাইথন গাইড"</span><span class="syn-op">,</span> <span class="syn-str">"ইংরেজি"</span><span class="syn-op">]</span>', t: 'বইয়ের তাকে থাকা বইগুলোর তালিকা।' },
+                        { n: 2, h: '<span class="syn-kw">for</span> <span class="syn-var">book</span> <span class="syn-kw">in</span> <span class="syn-var">books</span><span class="syn-op">:</span>', t: 'একের পর এক প্রতিটি বই পরীক্ষা করা হচ্ছে।' },
+                        { n: 3, h: '    <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-str">f"চেক করছি: {book}"</span><span class="syn-op">)</span>', t: 'কোন বইটি চেক করা হচ্ছে তা দেখায়।' },
+                        { n: 4, h: '    <span class="syn-kw">if</span> <span class="syn-var">book</span> <span class="syn-op">==</span> <span class="syn-str">"পাইথন গাইড"</span><span class="syn-op">:</span>', t: 'কাঙ্ক্ষিত বই পাওয়া গেছে কিনা যাচাই।' },
+                        { n: 5, h: '        <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-str">"বই পাওয়া গেছে! খোঁজা বন্ধ।"</span><span class="syn-op">)</span>', t: 'সফল বার্তা প্রিন্ট করা হচ্ছে।' },
+                        { n: 6, h: '        <span class="syn-kw">break</span>', t: 'বাকি বই চেক না করেই লুপ বন্ধ করে দেয়।' }
+                    ],
+                    output: ['চেক করছি: বাংলা', 'চেক করছি: গণিত', 'চেক করছি: পাইথন গাইড', 'বই পাওয়া গেছে! খোঁজা বন্ধ।']
+                }
+            },
+            continue: {
+                id: 'continue',
+                navLabel: 'continue স্টেটমেন্ট',
+                title: 'continue স্টেটমেন্ট',
+                shortDesc: 'লুপের বর্তমান ধাপ (iteration) বাদ দিয়ে সরাসরি পরবর্তী ধাপে চলে যায়।',
+                icon: 'fa-forward',
+                theme: {
+                    hex: '#d97706',
+                    navActive: 'bg-amber-100 text-amber-800 border-amber-300 shadow-sm',
+                    cardBorder: 'border-amber-200 hover:border-amber-400',
+                    gradientText: 'from-amber-700 to-orange-600',
+                    badge: 'bg-amber-100 text-amber-800 border-amber-200',
+                    btn: 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white shadow-amber-500/25',
+                    bulletBg: 'bg-amber-50/90 border-amber-200',
+                    bulletNum: 'bg-amber-500 text-white',
+                    realCard: 'from-white via-amber-50/70 to-orange-50/60 border-amber-200',
+                    termBadge: 'bg-amber-500/20 text-amber-200 border-amber-400/40'
+                },
+                definition: 'continue স্টেটমেন্ট লুপটিকে পুরোপুরি বন্ধ করে না; বরং শুধুমাত্র বর্তমান ইটারেশনের বাকি কোডগুলো বাদ দিয়ে সরাসরি লুপের পরবর্তী ইটারেশনে চলে যায়।',
+                docExample: {
+                    filename: 'continue_basic.py',
+                    title: 'ডকুমেন্টের মূল উদাহরণ: 3 কে বাদ দিয়ে বাকি সংখ্যা প্রিন্ট',
+                    code: [
+                        { n: 1, h: '<span class="syn-cm"># continue স্টেটমেন্ট লুপ</span>', t: 'continue স্টেটমেন্টের মূল উদাহরণ।' },
+                        { n: 2, h: '<span class="syn-kw">for</span> <span class="syn-var">i</span> <span class="syn-kw">in</span> <span class="syn-fn">range</span><span class="syn-op">(</span><span class="syn-num">1</span><span class="syn-op">,</span> <span class="syn-num">6</span><span class="syn-op">):</span>', t: '1 থেকে 5 পর্যন্ত লুপ ঘুরবে।' },
+                        { n: 3, h: '    <span class="syn-kw">if</span> <span class="syn-var">i</span> <span class="syn-op">==</span> <span class="syn-num">3</span><span class="syn-op">:</span>', t: 'i এর মান 3 হলে শর্ত সত্য হবে।' },
+                        { n: 4, h: '        <span class="syn-kw">continue</span>', t: '3 প্রিন্ট না করে পরবর্তী ধাপে (4) চলে যায়।' },
+                        { n: 5, h: '    <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-var">i</span><span class="syn-op">)</span>', t: 'বাদ পড়া ধাপ ছাড়া বাকিগুলো প্রিন্ট করে।' }
+                    ],
+                    output: ['1', '2', '4', '5'],
+                    steps: [
+                        'i এর মান 1 ও 2 প্রিন্ট হয়।',
+                        'i এর মান 3 হলে continue কার্যকর হয় এবং নিচের print(i) স্কিপ করে।',
+                        'এরপর 4 এবং 5 স্বাভাবিকভাবেই প্রিন্ট হয়।'
+                    ]
+                },
+                realExample: {
+                    filename: 'attendance_skip.py',
+                    title: 'বাস্তব উদাহরণ: অনুপস্থিত শিক্ষার্থীকে বাদ দিয়ে নোট পাঠানো',
+                    context: 'ক্লাসের উপস্থিতি তালিকা থেকে যারা অনুপস্থিত (False), তাদের বাদ দিয়ে শুধুমাত্র উপস্থিত (True) শিক্ষার্থীদের কাছে ক্লাসের নোট পাঠানোর জন্য continue ব্যবহার করা হয়েছে।',
+                    code: [
+                        { n: 1, h: '<span class="syn-var">students</span> <span class="syn-op">=</span> <span class="syn-op">[</span><span class="syn-op">(</span><span class="syn-str">"রহিম"</span><span class="syn-op">,</span> <span class="syn-kw">True</span><span class="syn-op">),</span> <span class="syn-op">(</span><span class="syn-str">"করিম"</span><span class="syn-op">,</span> <span class="syn-kw">False</span><span class="syn-op">),</span> <span class="syn-op">(</span><span class="syn-str">"সারা"</span><span class="syn-op">,</span> <span class="syn-kw">True</span><span class="syn-op">)]</span>', t: 'শিক্ষার্থীর নাম ও উপস্থিতি তথ্য।' },
+                        { n: 2, h: '<span class="syn-kw">for</span> <span class="syn-var">name</span><span class="syn-op">,</span> <span class="syn-var">present</span> <span class="syn-kw">in</span> <span class="syn-var">students</span><span class="syn-op">:</span>', t: 'প্রতিটি শিক্ষার্থীর তথ্য যাচাই করছে।' },
+                        { n: 3, h: '    <span class="syn-kw">if</span> <span class="syn-kw">not</span> <span class="syn-var">present</span><span class="syn-op">:</span>', t: 'অনুপস্থিত হলে শর্ত সত্য হবে।' },
+                        { n: 4, h: '        <span class="syn-kw">continue</span>', t: 'অনুপস্থিত শিক্ষার্থীকে বাদ দিয়ে পরের জনে যায়।' },
+                        { n: 5, h: '    <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-str">f"নোট পাঠানো হলো: {name}"</span><span class="syn-op">)</span>', t: 'শুধু উপস্থিত শিক্ষার্থীদের নোট পাঠায়।' }
+                    ],
+                    output: ['নোট পাঠানো হলো: রহিম', 'নোট পাঠানো হলো: সারা']
+                }
+            },
+            pass: {
+                id: 'pass',
+                navLabel: 'pass স্টেটমেন্ট',
+                title: 'pass স্টেটমেন্ট',
+                shortDesc: 'কোনো কাজ না করে ভবিষ্যতে কোড লেখার জন্য ফাঁকা প্লেসহোল্ডার হিসেবে কাজ করে।',
+                icon: 'fa-ghost',
+                theme: {
+                    hex: '#9333ea',
+                    navActive: 'bg-purple-100 text-purple-800 border-purple-300 shadow-sm',
+                    cardBorder: 'border-purple-200 hover:border-purple-400',
+                    gradientText: 'from-purple-700 to-fuchsia-600',
+                    badge: 'bg-purple-100 text-purple-800 border-purple-200',
+                    btn: 'bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white shadow-purple-500/25',
+                    bulletBg: 'bg-purple-50/90 border-purple-200',
+                    bulletNum: 'bg-purple-600 text-white',
+                    realCard: 'from-white via-purple-50/70 to-fuchsia-50/60 border-purple-200',
+                    termBadge: 'bg-purple-500/20 text-purple-200 border-purple-400/40'
+                },
+                definition: 'pass একটি নাল (null) স্টেটমেন্ট। পাইথনে কোনো লুপ, শর্ত বা ফাংশন খালি রাখলে সিনট্যাক্স এরর (SyntaxError) দেখায়। তাই ভবিষ্যতে কোড যুক্ত করার জন্য ফাঁকা প্লেসহোল্ডার হিসেবে pass ব্যবহার করা হয়।',
+                docExample: {
+                    filename: 'pass_basic.py',
+                    title: 'ডকুমেন্টের মূল উদাহরণ: i == 3 তে প্লেসহোল্ডার হিসেবে pass',
+                    code: [
+                        { n: 1, h: '<span class="syn-cm"># pass স্টেটমেন্ট লুপ</span>', t: 'pass স্টেটমেন্টের মূল উদাহরণ।' },
+                        { n: 2, h: '<span class="syn-kw">for</span> <span class="syn-var">i</span> <span class="syn-kw">in</span> <span class="syn-fn">range</span><span class="syn-op">(</span><span class="syn-num">1</span><span class="syn-op">,</span> <span class="syn-num">6</span><span class="syn-op">):</span>', t: '1 থেকে 5 পর্যন্ত লুপ ঘুরবে।' },
+                        { n: 3, h: '    <span class="syn-kw">if</span> <span class="syn-var">i</span> <span class="syn-op">==</span> <span class="syn-num">3</span><span class="syn-op">:</span>', t: 'i এর মান 3 হলে ব্লকে প্রবেশ করে।' },
+                        { n: 4, h: '        <span class="syn-kw">pass</span>', t: 'কিছুই করে না; শুধু এরর এড়াতে রাখা হয়েছে।' },
+                        { n: 5, h: '    <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-var">i</span><span class="syn-op">)</span>', t: 'সবগুলো সংখ্যা স্বাভাবিকভাবেই প্রিন্ট হয়।' }
+                    ],
+                    output: ['1', '2', '3', '4', '5'],
+                    steps: [
+                        'i এর মান 3 হলে pass স্টেটমেন্ট কার্যকর হয়।',
+                        'যেহেতু pass কোনো কাজ করে না বা লুপ থামায় না, তাই প্রোগ্রাম স্বাভাবিকভাবে চলতে থাকে।',
+                        'ফলাফল হিসেবে ১ থেকে ৫ পর্যন্ত সব সংখ্যাই প্রিন্ট হয়।'
+                    ]
+                },
+                realExample: {
+                    filename: 'future_feature.py',
+                    title: 'বাস্তব উদাহরণ: অ্যাপে ভবিষ্যতের ফিচারের প্লেসহোল্ডার',
+                    context: 'একটি ই-কমার্স অ্যাপ তৈরির সময় আপনি কার্টের সব পণ্য দেখাচ্ছেন। ভবিষ্যতে ডিসকাউন্ট ফিচার যোগ করার জন্য আপাতত pass ব্যবহার করে কোডটি এরর-মুক্ত রাখা হয়েছে।',
+                    code: [
+                        { n: 1, h: '<span class="syn-kw">def</span> <span class="syn-fn">apply_discount</span><span class="syn-op">(</span><span class="syn-var">item</span><span class="syn-op">):</span>', t: 'ভবিষ্যতে ডিসকাউন্ট কোড লেখার ফাংশন।' },
+                        { n: 2, h: '    <span class="syn-kw">pass</span>  <span class="syn-cm"># পরে যুক্ত করা হবে</span>', t: 'ফাঁকা ফাংশনে এরর এড়াতে pass রাখা হলো।' },
+                        { n: 3, h: '<span class="syn-var">cart</span> <span class="syn-op">=</span> <span class="syn-op">[</span><span class="syn-str">"শার্ট"</span><span class="syn-op">,</span> <span class="syn-str">"জুতা"</span><span class="syn-op">,</span> <span class="syn-str">"ঘড়ি"</span><span class="syn-op">]</span>', t: 'শপিং কার্টের পণ্যের তালিকা।' },
+                        { n: 4, h: '<span class="syn-kw">for</span> <span class="syn-var">item</span> <span class="syn-kw">in</span> <span class="syn-var">cart</span><span class="syn-op">:</span>', t: 'প্রতিটি পণ্যের ওপর লুপ চলছে।' },
+                        { n: 5, h: '    <span class="syn-fn">apply_discount</span><span class="syn-op">(</span><span class="syn-var">item</span><span class="syn-op">)</span>', t: 'pass থাকায় কোনো এরর ছাড়াই চলে।' },
+                        { n: 6, h: '    <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-str">f"কার্টে যুক্ত: {item}"</span><span class="syn-op">)</span>', t: 'পণ্যের নাম স্বাভাবিকভাবে প্রিন্ট করে।' }
+                    ],
+                    output: ['কার্টে যুক্ত: শার্ট', 'কার্টে যুক্ত: জুতা', 'কার্টে যুক্ত: ঘড়ি']
+                }
+            },
+            nested: {
+                id: 'nested',
+                navLabel: 'Nested লুপ',
+                title: 'Nested লুপ',
+                shortDesc: 'একটি লুপের ভিতরে আরেকটি লুপ ব্যবহার করে জটিল বা দ্বিমাত্রিক (2D) কাজ সম্পন্ন করা হয়।',
+                icon: 'fa-layer-group',
+                theme: {
+                    hex: '#059669',
+                    navActive: 'bg-emerald-100 text-emerald-800 border-emerald-300 shadow-sm',
+                    cardBorder: 'border-emerald-200 hover:border-emerald-400',
+                    gradientText: 'from-emerald-700 to-teal-600',
+                    badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    btn: 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-emerald-500/25',
+                    bulletBg: 'bg-emerald-50/90 border-emerald-200',
+                    bulletNum: 'bg-emerald-600 text-white',
+                    realCard: 'from-white via-emerald-50/70 to-teal-50/60 border-emerald-200',
+                    termBadge: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
+                },
+                definition: 'Nested লুপে একটি বাইরের (outer) লুপের ভিতরে আরেকটি ভেতরের (inner) লুপ থাকে। বাইরের লুপের প্রতিটি একবার ঘূর্ণনের জন্য ভেতরের লুপটি সম্পূর্ণভাবে একবার ঘুরে আসে।',
+                docExample: {
+                    filename: 'nested_table.py',
+                    title: 'ডকুমেন্টের মূল উদাহরণ: ১ থেকে ৩ পর্যন্ত সংখ্যার নামতা',
+                    code: [
+                        { n: 1, h: '<span class="syn-cm"># 1 থেকে 3 পর্যন্ত নামতা</span>', t: 'মাল্টিপ্লিকেশন টেবিল তৈরির কমেন্ট।' },
+                        { n: 2, h: '<span class="syn-kw">for</span> <span class="syn-var">i</span> <span class="syn-kw">in</span> <span class="syn-fn">range</span><span class="syn-op">(</span><span class="syn-num">1</span><span class="syn-op">,</span> <span class="syn-num">4</span><span class="syn-op">):</span>', t: 'বাইরের লুপ: i এর মান 1, 2, 3 হবে।' },
+                        { n: 3, h: '    <span class="syn-kw">for</span> <span class="syn-var">j</span> <span class="syn-kw">in</span> <span class="syn-fn">range</span><span class="syn-op">(</span><span class="syn-num">1</span><span class="syn-op">,</span> <span class="syn-num">4</span><span class="syn-op">):</span>', t: 'ভেতরের লুপ: প্রতিটি i এর জন্য j হবে 1, 2, 3।' },
+                        { n: 4, h: '        <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-str">f"{i} * {j} = {i * j}"</span><span class="syn-op">)</span>', t: 'i ও j এর গুণফল প্রিন্ট করে।' },
+                        { n: 5, h: '    <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-str">"---"</span><span class="syn-op">)</span>', t: 'প্রতিটি বাইরের লুপ শেষে বিভাজক লাইন দেখায়।' }
+                    ],
+                    output: ['1 * 1 = 1', '1 * 2 = 2', '1 * 3 = 3', '---', '2 * 1 = 2', '2 * 2 = 4', '2 * 3 = 6', '---', '3 * 1 = 3', '3 * 2 = 6', '3 * 3 = 9', '---'],
+                    steps: [
+                        'বাইরের লুপ i এর মান 1 থেকে শুরু করে 3 পর্যন্ত চলে।',
+                        'প্রতিটি i এর জন্য ভেতরের লুপ j এর মান 1 থেকে 3 পর্যন্ত গুণফল প্রিন্ট করে।',
+                        'প্রতিটি ঘর শেষে একটি বিভাজক লাইন (---) প্রিন্ট হয়।'
+                    ]
+                },
+                realExample: {
+                    filename: 'class_roll_schedule.py',
+                    title: 'বাস্তব উদাহরণ: প্রতিটি শ্রেণির রোল নম্বর তালিকা',
+                    context: 'স্কুলে প্রতিটি শ্রেণিতে (ক্লাস ৬, ক্লাস ৭) একাধিক রোল নম্বর (১ থেকে ৩) থাকে। সব শ্রেণির রোল তালিকা একসাথে তৈরি করতে Nested লুপ ব্যবহৃত হয়।',
+                    code: [
+                        { n: 1, h: '<span class="syn-var">classes</span> <span class="syn-op">=</span> <span class="syn-op">[</span><span class="syn-str">"৬ষ্ঠ"</span><span class="syn-op">,</span> <span class="syn-str">"৭ম"</span><span class="syn-op">]</span>', t: 'শ্রেণিগুলোর তালিকা।' },
+                        { n: 2, h: '<span class="syn-kw">for</span> <span class="syn-var">cls</span> <span class="syn-kw">in</span> <span class="syn-var">classes</span><span class="syn-op">:</span>', t: 'বাইরের লুপ প্রতিটি শ্রেণির জন্য ঘুরবে।' },
+                        { n: 3, h: '    <span class="syn-kw">for</span> <span class="syn-var">roll</span> <span class="syn-kw">in</span> <span class="syn-fn">range</span><span class="syn-op">(</span><span class="syn-num">1</span><span class="syn-op">,</span> <span class="syn-num">4</span><span class="syn-op">):</span>', t: 'ভেতরের লুপ ১ থেকে ৩ রোল নম্বর তৈরি করে।' },
+                        { n: 4, h: '        <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-str">f"শ্রেণি {cls} - রোল {roll}"</span><span class="syn-op">)</span>', t: 'শ্রেণি ও রোল একত্রে প্রিন্ট করে।' },
+                        { n: 5, h: '    <span class="syn-fn">print</span><span class="syn-op">(</span><span class="syn-str">"---"</span><span class="syn-op">)</span>', t: 'একটি শ্রেণি শেষ হলে বিভাজক লাইন দেখায়।' }
+                    ],
+                    output: ['শ্রেণি ৬ষ্ঠ - রোল 1', 'শ্রেণি ৬ষ্ঠ - রোল 2', 'শ্রেণি ৬ষ্ঠ - রোল 3', '---', 'শ্রেণি ৭ম - রোল 1', 'শ্রেণি ৭ম - রোল 2', 'শ্রেণি ৭ম - রোল 3', '---']
+                }
+            }
+        };
+
+        let currentPage = 'home';
+        const activeTimers = {};
+
+        function clearAllTimers() {
+            Object.keys(activeTimers).forEach(key => { activeTimers[key].forEach(t => clearTimeout(t)); activeTimers[key] = []; });
+        }
+
+        function renderNav() {
+            const desktopNav = document.getElementById('desktop-nav');
+            const mobileNav = document.getElementById('mobile-nav');
+            const linksHtml = pagesOrder.map(pageId => {
+                const isActive = currentPage === pageId;
+                const isHome = pageId === 'home';
+                const label = isHome ? 'হোম পেজ' : topics[pageId].navLabel;
+                const icon = isHome ? 'fa-house' : topics[pageId].icon;
+                let activeCls = 'bg-sky-100 text-sky-800 border-sky-300 shadow-sm';
+                if (isActive && !isHome) activeCls = topics[pageId].theme.navActive;
+                const cls = isActive
+                    ? `border font-semibold ${activeCls}`
+                    : 'border border-transparent text-slate-600 hover:text-sky-800 hover:bg-sky-50 font-medium hover:-translate-y-0.5';
+                return `<button onclick="navigateTo('${pageId}')" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm transition-all cursor-pointer ${cls}"><i class="fa-solid ${icon} text-xs"></i><span>${label}</span></button>`;
+            }).join('');
+            desktopNav.innerHTML = linksHtml;
+            mobileNav.innerHTML = linksHtml.replace(/px-3\.5 py-2/g, 'w-full px-4 py-2.5');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-nav');
+            const icon = document.getElementById('mobile-menu-icon');
+            const isHidden = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !isHidden);
+            icon.className = isHidden ? 'fa-solid fa-xmark text-lg' : 'fa-solid fa-bars text-lg';
+        }
+
+        function navigateTo(pageId, updateHash = true) {
+            clearAllTimers();
+            currentPage = pageId;
+            renderNav();
+            if (updateHash && history.replaceState) history.replaceState(null, '', `#${pageId}`);
+            const mobileNav = document.getElementById('mobile-nav');
+            if (!mobileNav.classList.contains('hidden')) toggleMobileMenu();
+            const appView = document.getElementById('app-view');
+            appView.classList.remove('page-enter');
+            void appView.offsetWidth;
+            appView.classList.add('page-enter');
+            appView.innerHTML = pageId === 'home' ? buildHomePage() : buildTopicPage(topics[pageId]);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function buildHomePage() {
+            const cards = ['while', 'break', 'continue', 'pass', 'nested'].map(id => {
+                const t = topics[id];
+                return `
+                    <div onclick="navigateTo('${id}')" class="group cursor-pointer rounded-3xl p-6 bg-white/95 border ${t.theme.cardBorder} shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1.5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="w-12 h-12 rounded-2xl flex items-center justify-center border text-xl ${t.theme.badge} group-hover:scale-110 transition-transform"><i class="fa-solid ${t.icon}"></i></span>
+                                <span class="text-xs font-medium px-3 py-1 rounded-full border ${t.theme.badge}">আলাদা পেজ</span>
+                            </div>
+                            <h2 class="text-2xl font-bold bg-gradient-to-r ${t.theme.gradientText} bg-clip-text text-transparent mb-2">${t.title}</h2>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">${t.shortDesc}</p>
+                        </div>
+                        <div class="pt-4 border-t border-sky-100 flex items-center justify-between text-sm font-medium text-slate-700 group-hover:text-sky-700">
+                            <span class="text-xs text-slate-500"><i class="fa-solid fa-lightbulb mr-1 text-amber-500"></i>বাস্তব উদাহরণ সহ</span>
+                            <span class="inline-flex items-center gap-1.5 transition-transform group-hover:translate-x-1">বিস্তারিত দেখুন <i class="fa-solid fa-arrow-right text-xs"></i></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="space-y-10">
+                    <section class="relative overflow-hidden rounded-3xl p-8 sm:p-12 bg-white/95 border border-sky-200 shadow-lg text-center hover-card-fx">
+                        <div class="relative z-10 max-w-3xl mx-auto">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100 border border-sky-200 text-xs sm:text-sm font-semibold text-sky-800 mb-5">
+                                <i class="fa-brands fa-python text-sky-600 text-base"></i><span>ইন্টারেক্টিভ পাইথন লার্নিং গাইড</span>
+                            </div>
+                            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight bg-gradient-to-r from-sky-700 via-blue-600 to-indigo-600 bg-clip-text text-transparent leading-tight mb-4">পাইথন লুপ কন্ট্রোল স্টেটমেন্ট এর ধারণা</h1>
+                            <p class="text-slate-600 text-base sm:text-xl leading-relaxed mb-8">প্রতিটি লুপ ও কন্ট্রোল স্টেটমেন্টের জন্য রয়েছে আলাদা পেজ—যেখানে পাবেন ডকুমেন্টের মূল উদাহরণ, বাস্তব জীবনের প্রয়োগ, হোভার কোড ব্যাখ্যা এবং লাইভ আউটপুট টার্মিনাল।</p>
+                            <button onclick="navigateTo('while')" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-base shadow-lg shadow-sky-500/25 transition-all transform hover:-translate-y-0.5 cursor-pointer">
+                                <i class="fa-solid fa-play"></i><span>শেখা শুরু করুন (while লুপ)</span>
+                            </button>
+                        </div>
+                    </section>
+                    <section>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2.5"><i class="fa-solid fa-compass text-sky-600"></i>সকল টপিকসমূহ</h2>
+                            <span class="text-xs sm:text-sm text-sky-800 font-medium">যে কোনো কার্ডে ক্লিক করে পেজে প্রবেশ করুন</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${cards}</div>
+                    </section>
+                </div>
+            `;
+        }
+
+        function buildCodeTerminalBlock(example, theme, blockKey) {
+            const linesHtml = example.code.map(line => `
+                <div class="code-line flex items-start px-3 sm:px-4 py-1.5 cursor-default group"
+                     onmouseenter="this.style.borderLeftColor='${theme.hex}'"
+                     onmouseleave="this.style.borderLeftColor='transparent'">
+                    <span class="w-7 shrink-0 text-slate-500 select-none text-right pr-3 text-xs pt-1">${line.n}</span>
+                    <div class="flex-grow flex flex-col xl:flex-row xl:items-center xl:justify-between gap-1.5 min-w-0">
+                        <code class="font-mono text-xs sm:text-sm whitespace-pre leading-relaxed overflow-x-auto">${line.h}</code>
+                        <span class="line-tip text-[11px] sm:text-xs text-slate-900 bg-sky-100 border border-sky-300 px-2.5 py-1 rounded-lg shadow-md xl:max-w-[240px] leading-snug font-medium">
+                            <i class="fa-solid fa-circle-info mr-1" style="color:${theme.hex}"></i>${line.t}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-7 flex flex-col rounded-2xl bg-[#0f172a] border border-sky-200 shadow-lg overflow-hidden">
+                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-700/80">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                <span class="ml-2 text-xs text-slate-300 font-mono">${example.filename}</span>
+                            </div>
+                            <span class="text-[11px] text-slate-400 hidden sm:inline"><i class="fa-solid fa-computer-mouse mr-1"></i>লাইনে হোভার করুন</span>
+                        </div>
+                        <div class="py-3.5 overflow-x-auto flex-grow">${linesHtml}</div>
+                        <div class="flex flex-wrap items-center gap-2.5 px-4 py-3 bg-slate-900 border-t border-slate-700/80">
+                            <button onclick="runSnippet('${blockKey}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold shadow-md transition transform active:scale-95 cursor-pointer ${theme.btn}">
+                                <i class="fa-solid fa-play text-xs"></i><span>রান করুন (Run Code)</span>
+                            </button>
+                            <button onclick="resetSnippet('${blockKey}')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer">
+                                <i class="fa-solid fa-rotate-left text-xs"></i><span>রিসেট</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 flex flex-col rounded-2xl bg-[#090f1d] border border-sky-200 shadow-lg overflow-hidden">
+                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-700/80">
+                            <span class="text-xs text-slate-200 font-medium flex items-center gap-2"><i class="fa-solid fa-terminal text-sky-400"></i>Shell Output</span>
+                            <span id="status-${blockKey}" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600">প্রস্তুত</span>
+                        </div>
+                        <div class="p-4 font-mono text-xs sm:text-sm flex-grow overflow-y-auto min-h-[200px]">
+                            <div class="text-slate-400 mb-3 select-none"><span class="text-sky-400 font-bold">&gt;&gt;&gt;</span> python ${example.filename}</div>
+                            <div id="out-${blockKey}" class="space-y-2"><p class="text-slate-500 text-xs font-sans italic">আউটপুট দেখতে "রান করুন (Run Code)" বাটনে ক্লিক করুন...</p></div>
+                            <div id="prompt-${blockKey}" class="hidden mt-3 text-slate-400 select-none"><span class="text-sky-400 font-bold">&gt;&gt;&gt;</span> <span class="animate-pulse">_</span></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildTopicPage(t) {
+            const idx = pagesOrder.indexOf(t.id);
+            const prevId = pagesOrder[idx - 1];
+            const nextId = idx < pagesOrder.length - 1 ? pagesOrder[idx + 1] : null;
+            const prevLabel = prevId === 'home' ? 'হোম পেজ' : topics[prevId].navLabel;
+            const nextLabel = nextId ? topics[nextId].navLabel : 'হোম পেজে ফিরুন';
+
+            const stepsHtml = t.docExample.steps.map((s, i) => `
+                <div class="flex items-start gap-3 p-4 rounded-2xl border shadow-sm hover-card-fx ${t.theme.bulletBg}">
+                    <span class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ${t.theme.bulletNum}">${i + 1}</span>
+                    <p class="text-slate-800 text-sm sm:text-base leading-relaxed">${s}</p>
+                </div>
+            `).join('');
+
+            return `
+                <div class="space-y-8">
+                    <section class="rounded-3xl p-6 sm:p-8 bg-white/95 border ${t.theme.cardBorder} shadow-lg hover-card-fx">
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-4">
+                            <button onclick="navigateTo('home')" class="hover:text-sky-700 font-medium transition cursor-pointer"><i class="fa-solid fa-house mr-1"></i>হোম</button>
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            <span class="text-slate-800 font-semibold">${t.title}</span>
+                        </div>
+                        <div class="flex items-center gap-4 mb-4">
+                            <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center border text-2xl ${t.theme.badge}"><i class="fa-solid ${t.icon}"></i></span>
+                            <h1 class="text-3xl sm:text-4xl font-bold bg-gradient-to-r ${t.theme.gradientText} bg-clip-text text-transparent">${t.title}</h1>
+                        </div>
+                        <p class="text-slate-700 text-base sm:text-lg leading-relaxed max-w-4xl">${t.definition}</p>
+                    </section>
+
+                    <section class="space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5"><i class="fa-solid fa-code" style="color:${t.theme.hex}"></i>${t.docExample.title}</h2>
+                            <span class="text-xs font-semibold px-3 py-1 rounded-full border ${t.theme.badge}">ডকুমেন্টের মূল উদাহরণ</span>
+                        </div>
+                        ${buildCodeTerminalBlock(t.docExample, t.theme, `${t.id}_doc`)}
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-2">${stepsHtml}</div>
+                    </section>
+
+                    <section class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br ${t.theme.realCard} border shadow-lg space-y-5 hover-card-fx">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border mb-2.5 ${t.theme.badge}"><i class="fa-solid fa-earth-asia"></i> বাস্তব জীবনের উদাহরণ</span>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${t.realExample.title}</h2>
+                        </div>
+                        <p class="text-slate-700 text-sm sm:text-base leading-relaxed bg-white/90 border border-sky-200/80 p-4 rounded-2xl shadow-sm"><i class="fa-solid fa-lightbulb text-amber-500 mr-2"></i>${t.realExample.context}</p>
+                        ${buildCodeTerminalBlock(t.realExample, t.theme, `${t.id}_real`)}
+                    </section>
+
+                    <nav class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-4 border-t border-sky-200/80">
+                        <button onclick="navigateTo('${prevId}')" class="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl bg-white hover:bg-sky-50 border border-sky-200 text-slate-800 font-semibold shadow-sm transition hover:-translate-y-0.5 cursor-pointer">
+                            <i class="fa-solid fa-arrow-left text-sm"></i><span>পূর্ববর্তী পেজ: ${prevLabel}</span>
+                        </button>
+                        <button onclick="navigateTo('${nextId || 'home'}')" class="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-2xl font-semibold shadow-md transition hover:-translate-y-0.5 cursor-pointer ${t.theme.btn}">
+                            <span>${nextId ? `পরবর্তী পেজ: ${nextLabel}` : nextLabel}</span><i class="fa-solid ${nextId ? 'fa-arrow-right' : 'fa-house'} text-sm"></i>
+                        </button>
+                    </nav>
+                </div>
+            `;
+        }
+
+        function getSnippetMeta(blockKey) {
+            const [topicId, kind] = blockKey.split('_');
+            const topic = topics[topicId];
+            return { theme: topic.theme, output: kind === 'doc' ? topic.docExample.output : topic.realExample.output };
+        }
+
+        function runSnippet(blockKey) {
+            if (activeTimers[blockKey]) activeTimers[blockKey].forEach(t => clearTimeout(t));
+            activeTimers[blockKey] = [];
+            const { theme, output } = getSnippetMeta(blockKey);
+            const outBox = document.getElementById(`out-${blockKey}`);
+            const statusEl = document.getElementById(`status-${blockKey}`);
+            const promptEl = document.getElementById(`prompt-${blockKey}`);
+            outBox.innerHTML = ''; promptEl.classList.add('hidden');
+            statusEl.textContent = 'চলছে...';
+            statusEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full border bg-sky-500/20 text-sky-300 border-sky-400/40 animate-pulse';
+            const delay = output.length > 6 ? 240 : 400;
+            output.forEach((line, idx) => {
+                const timer = setTimeout(() => {
+                    const div = document.createElement('div');
+                    div.className = 'term-line flex items-center';
+                    div.innerHTML = line === '---'
+                        ? `<span class="text-slate-500 tracking-widest">${line}</span>`
+                        : `<span class="inline-flex px-2.5 py-0.5 rounded-md border text-xs sm:text-sm ${theme.termBadge}">${line}</span>`;
+                    outBox.appendChild(div);
+                    if (idx === output.length - 1) {
+                        statusEl.textContent = 'সম্পন্ন';
+                        statusEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                        promptEl.classList.remove('hidden');
+                    }
+                }, (idx + 1) * delay);
+                activeTimers[blockKey].push(timer);
+            });
+        }
+
+        function resetSnippet(blockKey) {
+            if (activeTimers[blockKey]) { activeTimers[blockKey].forEach(t => clearTimeout(t)); activeTimers[blockKey] = []; }
+            document.getElementById(`out-${blockKey}`).innerHTML = `<p class="text-slate-500 text-xs font-sans italic">আউটপুট দেখতে "রান করুন (Run Code)" বাটনে ক্লিক করুন...</p>`;
+            document.getElementById(`prompt-${blockKey}`).classList.add('hidden');
+            const statusEl = document.getElementById(`status-${blockKey}`);
+            statusEl.textContent = 'প্রস্তুত';
+            statusEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.replace('#', '');
+            navigateTo(pagesOrder.includes(hash) ? hash : 'home', false);
+        });
+    </script>
+</body>
+</html>

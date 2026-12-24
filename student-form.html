@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>শিক্ষার্থী তথ্য ফর্ম | Haque Learning Academy</title>
+  <meta name="description" content="শিক্ষার্থীদের নাম, মোবাইল নম্বর, প্রতিষ্ঠানের নাম ও শ্রেণি সংগ্রহ এবং সরাসরি Excel (.xlsx) ও CSV ফাইলে ডাউনলোড করার ডাইনামিক ফর্ম।" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- SheetJS for real Excel (.xlsx) export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Shared Hub Styles -->
+  <link rel="stylesheet" href="../css/portal.css" />
+
+  <style>
+    .tab-panel {
+      animation: fadeSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .form-field {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .form-field:hover {
+      border-color: #6366f1;
+    }
+    .sf-tab {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sf-tab:hover:not(.active) {
+      transform: translateY(-2px);
+      background-color: #eef2ff;
+      color: #4338ca;
+    }
+    .dark .sf-tab:hover:not(.active) {
+      background-color: rgba(79, 70, 229, 0.22);
+      color: #c7d2fe;
+    }
+    .action-btn {
+      transition: all 0.2s ease;
+    }
+    .action-btn:hover {
+      transform: translateY(-2px);
+    }
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Sticky Page Header -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center text-lg shadow-md shrink-0 hover-card-fx">
+            <i class="fa-solid fa-file-excel"></i>
+          </div>
+          <div class="truncate">
+            <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-emerald-600 to-indigo-600 dark:from-emerald-400 dark:to-indigo-400 bg-clip-text text-transparent leading-tight truncate">
+              শিক্ষার্থী তথ্য ফর্ম
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+              Haque Learning Academy | তথ্য সংগ্রহ ও সরাসরি Excel (.xlsx) এক্সপোর্ট
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+            <i class="fa-solid fa-users"></i> সংগৃহীত: <span id="header-count" class="font-mono">0</span> জন
+          </span>
+          <button id="theme-toggle" aria-label="থিম পরিবর্তন করুন" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition cursor-pointer">
+            <i id="theme-icon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Separate Navigation Tabs -->
+      <nav aria-label="ফর্ম ট্যাবসমূহ" class="flex items-center gap-2 overflow-x-auto py-2.5 border-t border-slate-100 dark:border-slate-800/80">
+        <button data-tab="form" onclick="switchSfTab('form')" class="sf-tab active flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-emerald-600 text-white shadow-sm cursor-pointer">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>১. শিক্ষার্থী তথ্য ফর্ম</span>
+        </button>
+        <button data-tab="records" onclick="switchSfTab('records')" class="sf-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap text-slate-600 dark:text-slate-300 cursor-pointer">
+          <i class="fa-solid fa-table"></i>
+          <span>২. সংগৃহীত তথ্য ও এক্সেল ডাউনলোড</span>
+          <span id="tab-badge-count" class="px-2 py-0.5 rounded-full text-xs font-mono bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">0</span>
+        </button>
+        <button data-tab="sheets" onclick="switchSfTab('sheets')" class="sf-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap text-slate-600 dark:text-slate-300 cursor-pointer">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>৩. অনলাইন Google Sheets সিঙ্ক</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 space-y-8">
+
+    <!-- ===============================================================
+         TAB 1: শিক্ষার্থী তথ্য ফর্ম
+    ================================================================ -->
+    <section id="panel-form" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Form Card -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden hover-card-fx">
+          <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 px-6 py-5 text-white">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">
+              <i class="fa-solid fa-graduation-cap"></i> Haque Learning Academy
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold">শিক্ষার্থী তথ্য ফর্ম</h2>
+            <p class="text-emerald-50 text-sm mt-1">নিচের প্রয়োজনীয় তথ্যগুলো সঠিকভাবে পূরণ করে সংরক্ষণ করুন।</p>
+          </div>
+
+          <form id="student-form" class="p-6 sm:p-8 space-y-5" novalidate>
+            <!-- শিক্ষার্থীর নাম -->
+            <div class="space-y-1.5">
+              <label for="st-name" class="block text-sm font-bold text-slate-700 dark:text-slate-200">
+                <i class="fa-solid fa-user text-emerald-600 dark:text-emerald-400 mr-1.5"></i>শিক্ষার্থীর নাম <span class="text-rose-500">*</span>
+              </label>
+              <input id="st-name" type="text" required placeholder="যেমন: মোঃ তানভীর আহমেদ"
+                class="form-field w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-900" />
+            </div>
+
+            <!-- মোবাইল নম্বর -->
+            <div class="space-y-1.5">
+              <label for="st-phone" class="block text-sm font-bold text-slate-700 dark:text-slate-200">
+                <i class="fa-solid fa-phone text-indigo-600 dark:text-indigo-400 mr-1.5"></i>মোবাইল নম্বর <span class="text-rose-500">*</span>
+              </label>
+              <input id="st-phone" type="tel" required placeholder="যেমন: 017XXXXXXXX" maxlength="14"
+                class="form-field w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 font-mono text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-900" />
+              <p class="text-xs text-slate-500 dark:text-slate-400">সঠিক ১১ ডিজিটের মোবাইল নম্বর লিখুন (যেমন: 01712345678)</p>
+            </div>
+
+            <!-- প্রতিষ্ঠানের নাম -->
+            <div class="space-y-1.5">
+              <label for="st-institution" class="block text-sm font-bold text-slate-700 dark:text-slate-200">
+                <i class="fa-solid fa-school text-sky-600 dark:text-sky-400 mr-1.5"></i>প্রতিষ্ঠানের নাম <span class="text-rose-500">*</span>
+              </label>
+              <input id="st-institution" type="text" required placeholder="যেমন: ঢাকা কলেজ / আদর্শ উচ্চ বিদ্যালয়"
+                class="form-field w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-900" />
+            </div>
+
+            <!-- কোন শ্রেণিতে পড়ে -->
+            <div class="space-y-1.5">
+              <label for="st-class" class="block text-sm font-bold text-slate-700 dark:text-slate-200">
+                <i class="fa-solid fa-layer-group text-purple-600 dark:text-purple-400 mr-1.5"></i>কোন শ্রেণিতে পড়ে <span class="text-rose-500">*</span>
+              </label>
+              <select id="st-class" required
+                class="form-field w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 text-base font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-900 cursor-pointer">
+                <option value="">-- শ্রেণি নির্বাচন করুন --</option>
+                <option value="৬ষ্ঠ শ্রেণি">৬ষ্ঠ শ্রেণি</option>
+                <option value="৭ম শ্রেণি">৭ম শ্রেণি</option>
+                <option value="৮ম শ্রেণি">৮ম শ্রেণি</option>
+                <option value="৯ম শ্রেণি">৯ম শ্রেণি</option>
+                <option value="১০ম শ্রেণি">১০ম শ্রেণি</option>
+                <option value="একাদশ শ্রেণি (HSC ১ম বর্ষ)">একাদশ শ্রেণি (HSC ১ম বর্ষ)</option>
+                <option value="দ্বাদশ শ্রেণি (HSC ২য় বর্ষ)">দ্বাদশ শ্রেণি (HSC ২য় বর্ষ)</option>
+                <option value="অন্যান্য">অন্যান্য (নিজে লিখুন)</option>
+              </select>
+            </div>
+
+            <!-- অন্যান্য শ্রেণি (ঐচ্ছিক ইনপুট) -->
+            <div id="custom-class-wrap" class="hidden space-y-1.5">
+              <label for="st-class-other" class="block text-sm font-bold text-slate-700 dark:text-slate-200">
+                শ্রেণি / কোর্সের নাম লিখুন <span class="text-rose-500">*</span>
+              </label>
+              <input id="st-class-other" type="text" placeholder="যেমন: অনার্স ১ম বর্ষ / ডিপ্লোমা"
+                class="form-field w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <!-- Error Message -->
+            <div id="form-error" class="hidden p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-semibold flex items-center gap-2">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span id="form-error-text"></span>
+            </div>
+
+            <!-- Sync Status Notice -->
+            <div id="form-sync-status" class="hidden p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200 text-sm font-medium flex items-center gap-2"></div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="submit" id="btn-submit"
+                class="action-btn flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-base shadow-lg shadow-emerald-500/25 cursor-pointer">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>তথ্য সংরক্ষণ করুন</span>
+              </button>
+              <button type="button" onclick="resetFormFields()"
+                class="action-btn px-5 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm cursor-pointer">
+                <i class="fa-solid fa-rotate-left mr-1"></i>রিসেট
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right Sidebar: Live Summary & Quick Export -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Stats Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-4 hover-card-fx">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+              <i class="fa-solid fa-chart-simple text-indigo-600 dark:text-indigo-400"></i>
+              লাইভ সংগ্রহ সারাংশ
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center">
+                <div id="stat-total" class="text-3xl font-extrabold font-mono text-emerald-700 dark:text-emerald-400">0</div>
+                <div class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1">মোট শিক্ষার্থী</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-center">
+                <div id="stat-inst" class="text-3xl font-extrabold font-mono text-indigo-700 dark:text-indigo-400">0</div>
+                <div class="text-xs font-semibold text-indigo-800 dark:text-indigo-300 mt-1">মোট প্রতিষ্ঠান</div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <button onclick="exportToExcel()"
+                class="action-btn w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md cursor-pointer">
+                <i class="fa-solid fa-file-excel text-base"></i>
+                <span>এক্সেল ফাইল (.xlsx) ডাউনলোড করুন</span>
+              </button>
+              <button onclick="exportToCSV()"
+                class="action-btn w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-700 cursor-pointer">
+                <i class="fa-solid fa-file-csv text-base text-sky-600 dark:text-sky-400"></i>
+                <span>CSV ফাইল (Excel বাংলা UTF-8) ডাউনলোড</span>
+              </button>
+              <button onclick="switchSfTab('records')"
+                class="action-btn w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-semibold text-sm border border-indigo-200 dark:border-indigo-800 cursor-pointer">
+                <i class="fa-solid fa-eye"></i>
+                <span>সব সংগৃহীত তথ্য দেখুন</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Info Note Card -->
+          <div class="bg-amber-50/90 dark:bg-amber-950/30 rounded-3xl border border-amber-200 dark:border-amber-800/70 p-6 space-y-2.5 hover-card-fx">
+            <h3 class="font-bold text-amber-900 dark:text-amber-300 flex items-center gap-2">
+              <i class="fa-solid fa-circle-info"></i> তথ্য কোথায় সংরক্ষিত হয়?
+            </h3>
+            <p class="text-xs sm:text-sm text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
+              সাধারণ অবস্থায় সব তথ্য এই ব্রাউজারে (<strong>LocalStorage</strong>) সংরক্ষিত থাকে এবং যেকোনো সময় <strong>Excel (.xlsx)</strong> বা <strong>CSV</strong> হিসেবে ডাউনলোড করা যাবে।
+            </p>
+            <p class="text-xs sm:text-sm text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
+              বিভিন্ন শিক্ষার্থীর মোবাইল/কম্পিউটার থেকে একসাথে একটি শিটে তথ্য জমা নিতে চাইলে <strong>"৩. অনলাইন Google Sheets সিঙ্ক"</strong> ট্যাবের নির্দেশনা অনুসরণ করুন।
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 2: সংগৃহীত তথ্য ও এক্সেল ডাউনলোড
+    ================================================================ -->
+    <section id="panel-records" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-5 hover-card-fx">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-table text-emerald-600"></i>
+              সংগৃহীত শিক্ষার্থীর তালিকা
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">খুঁজুন, ফিল্টার করুন অথবা সরাসরি Excel (.xlsx) ফাইলে সংরক্ষণ করুন</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportToExcel()"
+              class="action-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm cursor-pointer">
+              <i class="fa-solid fa-file-excel"></i> Excel (.xlsx)
+            </button>
+            <button onclick="exportToCSV()"
+              class="action-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm cursor-pointer">
+              <i class="fa-solid fa-file-csv"></i> CSV ডাউনলোড
+            </button>
+            <button onclick="clearAllRecords()"
+              class="action-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-bold text-sm cursor-pointer">
+              <i class="fa-solid fa-trash"></i> সব মুছুন
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-7 relative">
+            <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="rec-search" type="text" placeholder="নাম, মোবাইল নম্বর বা প্রতিষ্ঠানের নাম দিয়ে খুঁজুন..."
+              class="form-field w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-5">
+            <select id="rec-class-filter"
+              class="form-field w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+              <option value="all">সকল শ্রেণি</option>
+              <option value="৬ষ্ঠ শ্রেণি">৬ষ্ঠ শ্রেণি</option>
+              <option value="৭ম শ্রেণি">৭ম শ্রেণি</option>
+              <option value="৮ম শ্রেণি">৮ম শ্রেণি</option>
+              <option value="৯ম শ্রেণি">৯ম শ্রেণি</option>
+              <option value="১০ম শ্রেণি">১০ম শ্রেণি</option>
+              <option value="একাদশ শ্রেণি (HSC ১ম বর্ষ)">একাদশ শ্রেণি (HSC ১ম বর্ষ)</option>
+              <option value="দ্বাদশ শ্রেণি (HSC ২য় বর্ষ)">দ্বাদশ শ্রেণি (HSC ২য় বর্ষ)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm">
+                <th class="py-3.5 px-4 font-bold border-b border-slate-200 dark:border-slate-700 w-14 text-center">ক্রম</th>
+                <th class="py-3.5 px-4 font-bold border-b border-slate-200 dark:border-slate-700">শিক্ষার্থীর নাম</th>
+                <th class="py-3.5 px-4 font-bold border-b border-slate-200 dark:border-slate-700">মোবাইল নম্বর</th>
+                <th class="py-3.5 px-4 font-bold border-b border-slate-200 dark:border-slate-700">প্রতিষ্ঠানের নাম</th>
+                <th class="py-3.5 px-4 font-bold border-b border-slate-200 dark:border-slate-700">শ্রেণি</th>
+                <th class="py-3.5 px-4 font-bold border-b border-slate-200 dark:border-slate-700">জমার সময়</th>
+                <th class="py-3.5 px-4 font-bold border-b border-slate-200 dark:border-slate-700 text-center w-24">মুছুন</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 3: অনলাইন Google Sheets সিঙ্ক (ঐচ্ছিক)
+    ================================================================ -->
+    <section id="panel-sheets" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-6 hover-card-fx">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold mb-2">
+            <i class="fa-solid fa-cloud"></i> ঐচ্ছিক ক্লাউড সেটআপ (GitHub Pages-এ অনলাইন সংগ্রহের জন্য)
+          </span>
+          <h2 class="text-2xl font-bold">সকল শিক্ষার্থীর তথ্য সরাসরি Google Sheets / Excel-এ জমা নিন</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+            GitHub Pages একটি স্ট্যাটিক ওয়েবসাইট। শিক্ষার্থীরা নিজ নিজ ফোন থেকে ফর্ম পূরণ করলে সব তথ্য আপনার একটি Google Sheet-এ জমা করতে নিচের ৩টি ধাপ অনুসরণ করুন। পরে Google Sheet থেকে <strong>File → Download → Microsoft Excel (.xlsx)</strong> করতে পারবেন।
+          </p>
+        </div>
+
+        <!-- Webhook URL Input -->
+        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+          <label for="gs-url-input" class="block text-sm font-bold text-slate-800 dark:text-slate-100">
+            Google Apps Script Web App URL (এখানে পেস্ট করুন):
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="gs-url-input" type="url" placeholder="https://script.google.com/macros/s/XXXX/exec"
+              class="form-field flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button onclick="saveSheetsUrl()"
+              class="action-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer">
+              <i class="fa-solid fa-check mr-1"></i>সংরক্ষণ করুন
+            </button>
+            <button onclick="clearSheetsUrl()"
+              class="action-btn px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-semibold text-sm cursor-pointer">
+              মুছুন
+            </button>
+          </div>
+          <p id="gs-status-text" class="text-xs font-semibold text-slate-500 dark:text-slate-400">বর্তমান অবস্থা: শুধুমাত্র এই ব্রাউজারে (LocalStorage) সংরক্ষিত হচ্ছে।</p>
+        </div>
+
+        <!-- Setup Steps -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 hover-card-fx">
+            <div class="font-bold text-emerald-800 dark:text-emerald-300 mb-1">ধাপ ১: Google Sheet তৈরি করুন</div>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">নতুন একটি Google Sheet খুলে প্রথম সারিতে কলাম নাম লিখুন: <strong>জমার সময়, শিক্ষার্থীর নাম, মোবাইল নম্বর, প্রতিষ্ঠানের নাম, শ্রেণি</strong>।</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 hover-card-fx">
+            <div class="font-bold text-sky-800 dark:text-sky-300 mb-1">ধাপ ২: Apps Script বসান</div>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">শিট থেকে <strong>Extensions → Apps Script</strong> খুলে নিচের কোডটি পেস্ট করে <strong>Deploy → New deployment → Web app</strong> (Who has access: <em>Anyone</em>) দিন।</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 hover-card-fx">
+            <div class="font-bold text-indigo-800 dark:text-indigo-300 mb-1">ধাপ ৩: URL সংরক্ষণ করুন</div>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">প্রাপ্ত Web App URL-টি ওপরের ঘরে বসিয়ে সংরক্ষণ করুন (অথবা সরাসরি কোডের <code class="font-mono">DEFAULT_SHEETS_URL</code>-এ বসিয়ে GitHub-এ পুশ করুন)।</p>
+          </div>
+        </div>
+
+        <!-- Copyable Script -->
+        <div class="rounded-2xl bg-slate-900 text-slate-100 overflow-hidden border border-slate-700">
+          <div class="px-4 py-2.5 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+            <span class="font-mono text-xs text-emerald-300">Code.gs (Google Apps Script)</span>
+            <button onclick="copyAppsScript()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+              <i class="fa-regular fa-copy mr-1"></i>কোড কপি করুন
+            </button>
+          </div>
+          <pre id="apps-script-code" class="p-4 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.timestamp,
+    data.name,
+    "'" + data.phone,
+    data.institution,
+    data.studentClass
+  ]);
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      <div><strong>Haque Learning Academy</strong> • শিক্ষার্থী তথ্য ফর্ম ও Excel সংগ্রহ সিস্টেম</div>
+      <div>LocalStorage • Excel (.xlsx) • CSV • Google Sheets Ready</div>
+    </div>
+  </footer>
+
+  <!-- Shared Hub Nav Script -->
+  <script src="../js/portal.js"></script>
+
+  <script>
+    const STORAGE_KEY = 'hla-student-records';
+    const SHEETS_URL_KEY = 'hla-sheets-webapp-url';
+    // চাইলে আপনার Google Apps Script Web App URL সরাসরি নিচের কোটেশনের ভেতরে বসিয়ে দিতে পারেন:
+    const DEFAULT_SHEETS_URL = '';
+
+    // Theme management (synced with portal)
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      themeIcon.className = dark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+    }
+    const savedTheme = localStorage.getItem('ict-theme');
+    applyTheme(savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    themeToggle.addEventListener('click', () => {
+      const next = !document.documentElement.classList.contains('dark');
+      localStorage.setItem('ict-theme', next ? 'dark' : 'light');
+      applyTheme(next);
+    });
+
+    // Toast notification
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const iconCls = type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-exclamation text-amber-400';
+      div.className = 'bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 border border-slate-700';
+      div.innerHTML = `<i class="fa-solid ${iconCls}"></i><span>${msg}</span>`;
+      c.appendChild(div);
+      setTimeout(() => div.remove(), 3000);
+    }
+
+    // Tab switching
+    function switchSfTab(tab, updateHash = true) {
+      ['form', 'records', 'sheets'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.querySelector(`.sf-tab[data-tab="${t}"]`);
+        if (t === tab) {
+          btn.classList.add('active', 'bg-emerald-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        } else {
+          btn.classList.remove('active', 'bg-emerald-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300');
+        }
+      });
+      if (tab === 'records') renderRecords();
+      if (updateHash && history.replaceState) history.replaceState(null, '', `#${tab}`);
+      if (updateHash) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Storage helpers
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      updateStats();
+    }
+
+    function getSheetsUrl() {
+      return (localStorage.getItem(SHEETS_URL_KEY) || DEFAULT_SHEETS_URL || '').trim();
+    }
+
+    function updateStats() {
+      const records = loadRecords();
+      const instSet = new Set(records.map(r => r.institution.trim().toLowerCase()).filter(Boolean));
+      document.getElementById('stat-total').textContent = records.length;
+      document.getElementById('stat-inst').textContent = instSet.size;
+      document.getElementById('header-count').textContent = records.length;
+      document.getElementById('tab-badge-count').textContent = records.length;
+    }
+
+    // Show/hide custom class field
+    const classSelect = document.getElementById('st-class');
+    const customClassWrap = document.getElementById('custom-class-wrap');
+    classSelect.addEventListener('change', () => {
+      customClassWrap.classList.toggle('hidden', classSelect.value !== 'অন্যান্য');
+    });
+
+    function resetFormFields() {
+      document.getElementById('student-form').reset();
+      customClassWrap.classList.add('hidden');
+      document.getElementById('form-error').classList.add('hidden');
+      document.getElementById('form-sync-status').classList.add('hidden');
+    }
+
+    // Form submit
+    document.getElementById('student-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('form-error');
+      const errText = document.getElementById('form-error-text');
+      const syncBox = document.getElementById('form-sync-status');
+      errBox.classList.add('hidden');
+      syncBox.classList.add('hidden');
+
+      const name = document.getElementById('st-name').value.trim();
+      const rawPhone = document.getElementById('st-phone').value.trim();
+      const phone = rawPhone.replace(/[\s\-]/g, '');
+      const institution = document.getElementById('st-institution').value.trim();
+      let studentClass = classSelect.value;
+      if (studentClass === 'অন্যান্য') {
+        studentClass = document.getElementById('st-class-other').value.trim();
+      }
+
+      if (!name) {
+        errText.textContent = 'অনুগ্রহ করে শিক্ষার্থীর নাম লিখুন।';
+        errBox.classList.remove('hidden'); return;
+      }
+      if (!/^\+?\d{10,14}$/.test(phone)) {
+        errText.textContent = 'অনুগ্রহ করে একটি সঠিক মোবাইল নম্বর লিখুন (যেমন: 01712345678)।';
+        errBox.classList.remove('hidden'); return;
+      }
+      if (!institution) {
+        errText.textContent = 'অনুগ্রহ করে প্রতিষ্ঠানের নাম লিখুন।';
+        errBox.classList.remove('hidden'); return;
+      }
+      if (!studentClass) {
+        errText.textContent = 'অনুগ্রহ করে কোন শ্রেণিতে পড়ে তা নির্বাচন বা উল্লেখ করুন।';
+        errBox.classList.remove('hidden'); return;
+      }
+
+      const record = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        timestamp: new Date().toLocaleString('bn-BD', { dateStyle: 'short', timeStyle: 'short' }),
+        name,
+        phone,
+        institution,
+        studentClass
+      };
+
+      const records = loadRecords();
+      records.push(record);
+      saveRecords(records);
+
+      // Optional Google Sheets sync
+      const sheetsUrl = getSheetsUrl();
+      if (sheetsUrl) {
+        const submitBtn = document.getElementById('btn-submit');
+        submitBtn.disabled = true;
+        try {
+          await fetch(sheetsUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(record)
+          });
+          syncBox.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-600"></i> <span>তথ্যটি ব্রাউজারে সংরক্ষিত হয়েছে এবং Google Sheets-এ পাঠানো হয়েছে।</span>`;
+          syncBox.classList.remove('hidden');
+        } catch {
+          syncBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> <span>ব্রাউজারে সংরক্ষিত হয়েছে, তবে Google Sheets-এ পাঠানো যায়নি।</span>`;
+          syncBox.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+        }
+      }
+
+      document.getElementById('student-form').reset();
+      customClassWrap.classList.add('hidden');
+      renderRecords();
+      showToast(`${name}-এর তথ্য সফলভাবে সংরক্ষিত হয়েছে!`);
+    });
+
+    // Render records table
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function renderRecords() {
+      const tbody = document.getElementById('records-tbody');
+      const records = loadRecords();
+      const q = document.getElementById('rec-search').value.trim().toLowerCase();
+      const clsFilter = document.getElementById('rec-class-filter').value;
+
+      const filtered = records.filter(r => {
+        const matchCls = clsFilter === 'all' || r.studentClass === clsFilter;
+        const matchQ = !q ||
+          r.name.toLowerCase().includes(q) ||
+          r.phone.toLowerCase().includes(q) ||
+          r.institution.toLowerCase().includes(q) ||
+          r.studentClass.toLowerCase().includes(q);
+        return matchCls && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-12 text-center text-slate-400">
+              <i class="fa-solid fa-inbox text-3xl mb-2 block"></i>
+              <p class="font-semibold">${records.length === 0 ? 'এখনো কোনো শিক্ষার্থীর তথ্য জমা হয়নি।' : 'খোঁজার সাথে কোনো তথ্য মেলেনি।'}</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, i) => `
+        <tr class="hover:bg-emerald-50/60 dark:hover:bg-emerald-950/25 transition">
+          <td class="py-3 px-4 text-center font-mono font-bold text-slate-500">${i + 1}</td>
+          <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">${escapeHtml(r.name)}</td>
+          <td class="py-3 px-4 font-mono text-indigo-700 dark:text-indigo-400 font-semibold">${escapeHtml(r.phone)}</td>
+          <td class="py-3 px-4 text-slate-700 dark:text-slate-300">${escapeHtml(r.institution)}</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800 whitespace-nowrap">
+              ${escapeHtml(r.studentClass)}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(r.timestamp)}</td>
+          <td class="py-3 px-4 text-center">
+            <button onclick="deleteRecord('${r.id}')" title="এই তথ্যটি মুছুন"
+              class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white dark:bg-rose-950/60 dark:hover:bg-rose-600 dark:text-rose-300 transition cursor-pointer">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('rec-search').addEventListener('input', renderRecords);
+    document.getElementById('rec-class-filter').addEventListener('change', renderRecords);
+
+    function deleteRecord(id) {
+      const records = loadRecords().filter(r => r.id !== id);
+      saveRecords(records);
+      renderRecords();
+      showToast('তথ্যটি মুছে ফেলা হয়েছে।', 'warn');
+    }
+
+    function clearAllRecords() {
+      const records = loadRecords();
+      if (records.length === 0) {
+        showToast('মুছে ফেলার মতো কোনো তথ্য নেই।', 'warn');
+        return;
+      }
+      if (!confirm('আপনি কি নিশ্চিত যে সকল শিক্ষার্থীর তথ্য মুছে ফেলতে চান?')) return;
+      saveRecords([]);
+      renderRecords();
+      showToast('সকল তথ্য মুছে ফেলা হয়েছে।', 'warn');
+    }
+
+    // Export to real Excel (.xlsx) using SheetJS with CSV fallback
+    function exportToExcel() {
+      const records = loadRecords();
+      if (records.length === 0) {
+        showToast('এক্সেল ডাউনলোড করার আগে অন্তত একজন শিক্ষার্থীর তথ্য জমা দিন।', 'warn');
+        return;
+      }
+
+      if (typeof XLSX === 'undefined') {
+        exportToCSV();
+        return;
+      }
+
+      const rows = records.map((r, idx) => ({
+        'ক্রম': idx + 1,
+        'শিক্ষার্থীর নাম': r.name,
+        'মোবাইল নম্বর': String(r.phone),
+        'প্রতিষ্ঠানের নাম': r.institution,
+        'কোন শ্রেণিতে পড়ে': r.studentClass,
+        'জমার সময়': r.timestamp
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!cols'] = [
+        { wch: 8 },
+        { wch: 28 },
+        { wch: 18 },
+        { wch: 32 },
+        { wch: 26 },
+        { wch: 22 }
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'শিক্ষার্থী তথ্য');
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Haque_Learning_Academy_Students_${dateStr}.xlsx`);
+      showToast('Excel (.xlsx) ফাইল ডাউনলোড শুরু হয়েছে!');
+    }
+
+    // Export to UTF-8 BOM CSV (Excel opens Bangla perfectly)
+    function exportToCSV() {
+      const records = loadRecords();
+      if (records.length === 0) {
+        showToast('CSV ডাউনলোড করার আগে অন্তত একজন শিক্ষার্থীর তথ্য জমা দিন।', 'warn');
+        return;
+      }
+
+      const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['ক্রম', 'শিক্ষার্থীর নাম', 'মোবাইল নম্বর', 'প্রতিষ্ঠানের নাম', 'কোন শ্রেণিতে পড়ে', 'জমার সময়'];
+      const lines = [header.map(csvEscape).join(',')];
+
+      records.forEach((r, i) => {
+        // Prefix phone with tab or ="..." so Excel keeps leading 0
+        lines.push([
+          i + 1,
+          r.name,
+          `="${r.phone}"`,
+          r.institution,
+          r.studentClass,
+          r.timestamp
+        ].map(csvEscape).join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Haque_Learning_Academy_Students_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV (Excel বাংলা UTF-8) ফাইল ডাউনলোড হয়েছে!');
+    }
+
+    // Google Sheets config helpers
+    function refreshSheetsStatus() {
+      const url = getSheetsUrl();
+      document.getElementById('gs-url-input').value = url;
+      const st = document.getElementById('gs-status-text');
+      if (url) {
+        st.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400';
+        st.textContent = 'বর্তমান অবস্থা: Google Sheets সিঙ্ক চালু আছে (প্রতিটি সাবমিশন শিটে ও ব্রাউজারে জমা হবে)।';
+      } else {
+        st.className = 'text-xs font-semibold text-slate-500 dark:text-slate-400';
+        st.textContent = 'বর্তমান অবস্থা: শুধুমাত্র এই ব্রাউজারে (LocalStorage) সংরক্ষিত হচ্ছে।';
+      }
+    }
+
+    function saveSheetsUrl() {
+      const url = document.getElementById('gs-url-input').value.trim();
+      if (url && !url.startsWith('https://script.google.com/')) {
+        showToast('সঠিক Google Apps Script Web App URL দিন।', 'warn');
+        return;
+      }
+      localStorage.setItem(SHEETS_URL_KEY, url);
+      refreshSheetsStatus();
+      showToast(url ? 'Google Sheets URL সংরক্ষিত হয়েছে!' : 'URL মুছে ফেলা হয়েছে।');
+    }
+
+    function clearSheetsUrl() {
+      localStorage.removeItem(SHEETS_URL_KEY);
+      refreshSheetsStatus();
+      showToast('Google Sheets সংযোগ বন্ধ করা হয়েছে।', 'warn');
+    }
+
+    function copyAppsScript() {
+      const code = document.getElementById('apps-script-code').innerText;
+      navigator.clipboard?.writeText(code).then(() => {
+        showToast('Apps Script কোড কপি হয়েছে!');
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Apps Script কোড কপি হয়েছে!');
+      });
+    }
+
+    // Init
+    updateStats();
+    renderRecords();
+    refreshSheetsStatus();
+
+    const initialHash = window.location.hash.replace('#', '');
+    if (['form', 'records', 'sheets'].includes(initialHash)) {
+      switchSfTab(initialHash, false);
+    }
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.replace('#', '');
+      if (['form', 'records', 'sheets'].includes(h)) switchSfTab(h, false);
+    });
+  </script>
+</body>
+</html>

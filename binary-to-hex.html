@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>বাইনারি থেকে হেক্সাডেসিমাল রূপান্তর (8-4-2-1 শর্টকাট পদ্ধতি)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Hind Siliguri & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <!-- Shared Hub Styles -->
+  <link rel="stylesheet" href="../css/portal.css">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            hexBlue: '#5693d0',
+            hexRowLight: '#e9eff7',
+            hexRowDark: '#cfdcef',
+            shortcutOrange: '#ed7d31',
+            blockGreen: '#00a651',
+            blockBlue: '#0072bc',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: #f4f7fb;
+      color: #1e293b;
+    }
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .bit-cell {
+      transition: all 0.2s ease;
+    }
+    .bit-cell:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+      z-index: 10;
+    }
+    .hex-row-active {
+      background-color: #fde047 !important;
+      font-weight: 700;
+      transform: scale(1.01);
+      box-shadow: inset 0 0 0 2px #ca8a04;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .diagram-scroll::-webkit-scrollbar { height: 6px; }
+    .diagram-scroll::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 9999px; }
+    .diagram-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white shadow-lg border-b border-blue-800/40">
+    <div class="max-w-7xl mx-auto px-4 py-5 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 text-center md:text-left">
+        <div class="w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-2xl font-bold mono-num text-amber-300 shadow-inner hover-card-fx">
+          16
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            বাইনারি থেকে হেক্সাডেসিমাল রূপান্তর (8-4-2-1 শর্টকাট পদ্ধতি)
+          </h1>
+          <p class="text-xs sm:text-sm text-blue-200 mt-0.5">
+            HSC ICT অধ্যায় ৩ (সংখ্যা পদ্ধতি) — ভগ্নাংশসহ ডাইনামিক ভিজ্যুয়াল লার্নিং টুল
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700">
+        <button id="tabConverter" onclick="switchTab('converter')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white shadow transition cursor-pointer">
+          কনভার্টার ও ডায়াগ্রাম
+        </button>
+        <button id="tabQuiz" onclick="switchTab('quiz')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+          প্র্যাকটিস কুইজ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+
+    <!-- CONVERTER TAB -->
+    <div id="viewConverter" class="space-y-6">
+
+      <!-- TOP REFERENCE SECTION -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Card: Hexadecimal Table -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden hover-card-fx">
+          <div class="bg-[#5693d0] text-white px-5 py-3 flex items-center justify-between">
+            <h2 class="text-lg font-bold tracking-wide">Hexadecimal (হেক্সাডেসিমাল চার্ট)</h2>
+            <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium">Base-16</span>
+          </div>
+          
+          <div class="p-3 sm:p-4">
+            <p class="text-xs text-slate-500 mb-2.5">
+              * নিচের সারিতে ক্লিক করলে অথবা উপরে সংখ্যা রূপান্তর করলে সংশ্লিষ্ট হেক্সাডেসিমাল মান হাইলাইট হবে।
+            </p>
+            <div class="overflow-hidden rounded-xl border border-slate-300">
+              <table class="w-full text-left border-collapse mono-num text-sm sm:text-base">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-300 text-xs uppercase font-sans">
+                    <th class="py-2 px-4 border-r border-slate-300">Hexadecimal Symbol</th>
+                    <th class="py-2 px-4">Decimal Value</th>
+                  </tr>
+                </thead>
+                <tbody id="hexRefTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Card: 8-4-2-1 Shortcut Table -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden hover-card-fx">
+          <div class="bg-slate-800 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold">8-4-2-1 শর্টকাট পদ্ধতি (4-Bit Binary to Decimal)</h2>
+            <span class="text-xs bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-1 rounded-full">
+              প্রতিটি গ্রুপ = ৪ বিট (2³ 2² 2¹ 2⁰)
+            </span>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-5">
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse border border-slate-800 text-center mono-num">
+                <thead>
+                  <tr>
+                    <th colspan="4" class="border border-slate-800 py-2.5 px-3 bg-white text-slate-900 font-sans font-bold text-base sm:text-lg">
+                      Shortcut way to convert decimal
+                    </th>
+                    <th rowspan="2" class="border border-slate-800 py-2 px-4 bg-white text-slate-900 font-sans font-bold text-base sm:text-lg w-28">
+                      Decimal
+                    </th>
+                  </tr>
+                  <tr class="bg-[#ed7d31] text-slate-950 font-extrabold text-lg sm:text-xl">
+                    <th class="border border-slate-800 py-2 w-1/5">8</th>
+                    <th class="border border-slate-800 py-2 w-1/5">4</th>
+                    <th class="border border-slate-800 py-2 w-1/5">2</th>
+                    <th class="border border-slate-800 py-2 w-1/5">1</th>
+                  </tr>
+                </thead>
+                <tbody id="shortcutTableBody" class="text-base sm:text-lg font-semibold"></tbody>
+              </table>
+            </div>
+
+            <!-- Interactive 8-4-2-1 Bit Sandbox -->
+            <div class="bg-orange-50/80 border border-orange-200 rounded-xl p-4 hover-card-fx">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-1.5">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#ed7d31]"></span>
+                    নিজে পরীক্ষা করুন (বিটগুলোতে ক্লিক করে 0 বা 1 পরিবর্তন করুন):
+                  </h3>
+                  <p class="text-xs text-slate-600">যেসব ঘরের মান <strong>1</strong> হবে, শুধু তাদের উপরের সংখ্যাগুলো (8, 4, 2, 1) যোগ হবে।</p>
+                </div>
+                <button onclick="resetSandbox()" class="self-start sm:self-auto text-xs bg-white hover:bg-orange-100 text-orange-800 border border-orange-300 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer">
+                  রিসেট (0000)
+                </button>
+              </div>
+
+              <div class="grid grid-cols-6 gap-2 items-center text-center mono-num">
+                <button onclick="toggleSandboxBit(0)" id="sb-bit-0" class="py-2.5 rounded-lg border-2 border-slate-800 bg-white hover:bg-orange-100 font-bold text-xl shadow-sm transition cursor-pointer">0</button>
+                <button onclick="toggleSandboxBit(1)" id="sb-bit-1" class="py-2.5 rounded-lg border-2 border-slate-800 bg-white hover:bg-orange-100 font-bold text-xl shadow-sm transition cursor-pointer">0</button>
+                <button onclick="toggleSandboxBit(2)" id="sb-bit-2" class="py-2.5 rounded-lg border-2 border-slate-800 bg-white hover:bg-orange-100 font-bold text-xl shadow-sm transition cursor-pointer">1</button>
+                <button onclick="toggleSandboxBit(3)" id="sb-bit-3" class="py-2.5 rounded-lg border-2 border-slate-800 bg-white hover:bg-orange-100 font-bold text-xl shadow-sm transition cursor-pointer">0</button>
+                <div class="col-span-2 bg-slate-900 text-white rounded-lg py-2 px-3 flex flex-col justify-center">
+                  <div class="text-[11px] text-slate-300 font-sans">Decimal / Hex</div>
+                  <div class="text-lg sm:text-xl font-bold text-amber-300">
+                    <span id="sb-dec">2</span> <span class="text-slate-400 text-sm">→</span> <span id="sb-hex" class="text-emerald-400">2</span>
+                  </div>
+                </div>
+              </div>
+              <div id="sb-formula" class="mt-2.5 text-xs sm:text-sm text-slate-700 font-medium bg-white/80 px-3 py-1.5 rounded-lg border border-orange-200/70">
+                গণনা: (8×0) + (4×0) + (2×1) + (1×0) = 2 (Hex: 2)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM INTERACTIVE CONVERTER & BLOCK DIAGRAM -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 sm:p-6 space-y-6 hover-card-fx">
+        
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200">
+          <div class="flex-grow space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="binaryInput" class="font-bold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                <span class="bg-blue-600 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">✎</span>
+                <span id="inputLabel">বাইনারি সংখ্যা লিখুন (দশমিক বিন্দুসহ বা ছাড়া):</span>
+              </label>
+
+              <button onclick="toggleConversionDirection()" id="directionBtn" class="text-xs sm:text-sm bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                <span>⇄</span> <span id="directionText">Binary → Hexadecimal মোড</span>
+              </button>
+            </div>
+
+            <div class="relative flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                id="binaryInput"
+                value="101101.11010101"
+                placeholder="যেমন: 101101.11010101"
+                class="w-full mono-num text-lg sm:text-xl font-bold px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-500/15 outline-none transition tracking-wider"
+              />
+              <button onclick="animateStepByStep()" class="whitespace-nowrap bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold px-5 py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>▶</span> ধাপে ধাপে দেখুন
+              </button>
+            </div>
+            <p id="inputError" class="text-red-600 text-xs sm:text-sm font-semibold hidden"></p>
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="text-xs font-semibold text-slate-500 block">উদাহরণ বাছাই করুন:</span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="loadPreset('101101.11010101')" class="text-xs mono-num bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-3 py-2 rounded-lg font-bold transition cursor-pointer">
+                101101.11010101 (ছবির উদাহরণ)
+              </button>
+              <button onclick="loadPreset('1111010.101')" class="text-xs mono-num bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg font-semibold transition cursor-pointer">
+                1111010.101
+              </button>
+              <button onclick="loadPreset('10101111')" class="text-xs mono-num bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg font-semibold transition cursor-pointer">
+                10101111
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-start gap-2.5 hover-card-fx">
+            <span class="bg-emerald-600 text-white font-bold px-2 py-0.5 rounded text-xs mt-0.5">পূর্ণাংশ</span>
+            <p class="text-emerald-950">রেডিক্স পয়েন্ট (<strong>.</strong>) এর <strong>বাম দিকের</strong> বিটগুলোকে <strong>ডান থেকে বামে</strong> ৪টি করে গ্রুপ করতে হবে। কম পড়লে বামে <strong>0</strong> বসাতে হবে।</p>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-start gap-2.5 hover-card-fx">
+            <span class="bg-blue-600 text-white font-bold px-2 py-0.5 rounded text-xs mt-0.5">ভগ্নাংশ</span>
+            <p class="text-blue-950">রেডিক্স পয়েন্ট (<strong>.</strong>) এর <strong>ডান দিকের</strong> বিটগুলোকে <strong>বাম থেকে ডানে</strong> ৪টি করে গ্রুপ করতে হবে। কম পড়লে ডানে <strong>0</strong> বসাতে হবে।</p>
+          </div>
+        </div>
+
+        <!-- VISUAL BLOCK DIAGRAM -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-800 text-base sm:text-lg">ভিজ্যুয়াল রূপান্তর ডায়াগ্রাম (Step-by-Step Block Diagram)</h3>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#00a651] inline-block border border-slate-800"></span> গ্রুপ ১ (সবুজ)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#0072bc] inline-block border border-slate-800"></span> গ্রুপ ২ (নীল)</span>
+              <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-amber-200 text-slate-900 font-bold border border-amber-400">0</span> অতিরিক্ত শূন্য (Padding)</span>
+            </div>
+          </div>
+
+          <div class="diagram-scroll overflow-x-auto pb-3">
+            <div id="visualDiagramContainer" class="min-w-max mx-auto flex flex-col items-center space-y-5 py-2 px-2"></div>
+          </div>
+
+          <div class="bg-gradient-to-r from-slate-900 to-blue-950 text-white rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+            <div class="text-center sm:text-left">
+              <span class="text-xs uppercase tracking-wider text-blue-300 font-semibold">চূড়ান্ত ফলাফল (Final Result)</span>
+              <div id="finalResultDisplay" class="mono-num text-xl sm:text-2xl md:text-3xl font-extrabold mt-1 text-amber-300 break-all">
+                (101101.11010101)₂ = (2D.D5)₁₆
+              </div>
+            </div>
+            <button onclick="copyResult()" id="copyBtn" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+              <span>📋</span> <span id="copyBtnText">ফলাফল কপি করুন</span>
+            </button>
+          </div>
+
+          <div id="stepExplanationGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ TAB -->
+    <div id="viewQuiz" class="hidden max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden hover-card-fx">
+        <div class="bg-gradient-to-r from-indigo-700 to-blue-700 text-white px-6 py-4 flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-bold">ICT প্র্যাকটিস কুইজ (Binary ↔ Hexadecimal)</h2>
+            <p class="text-xs text-blue-100 mt-0.5">8-4-2-1 শর্টকাট পদ্ধতি ব্যবহার করে নিচের প্রশ্নগুলোর উত্তর দিন</p>
+          </div>
+          <div class="bg-white/20 px-3.5 py-1.5 rounded-xl text-sm font-bold">
+            স্কোর: <span id="quizScore">0</span> / <span id="quizTotal">0</span>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 text-center space-y-2">
+            <span id="quizBadge" class="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">Binary → Hexadecimal</span>
+            <h3 id="quizQuestionText" class="text-lg sm:text-xl font-bold text-slate-800">প্রশ্ন লোড হচ্ছে...</h3>
+            <div id="quizQuestionCode" class="mono-num text-2xl sm:text-3xl font-extrabold text-blue-700 py-2">(11010101)₂ = (?)₁₆</div>
+          </div>
+
+          <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="quizFeedback" class="hidden rounded-xl p-4 text-sm font-medium border"></div>
+
+          <div class="flex justify-between items-center pt-2">
+            <button onclick="loadQuizInConverter()" class="text-sm text-blue-700 hover:underline font-semibold cursor-pointer">
+              🔍 এই সংখ্যাটি ডায়াগ্রামে দেখুন
+            </button>
+            <button onclick="generateQuizQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl shadow transition cursor-pointer">
+              পরবর্তী প্রশ্ন →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 text-center text-xs sm:text-sm text-slate-500">
+    <p>HSC ICT (সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস) — 8-4-2-1 শর্টকাট পদ্ধতিতে বাইনারি ও হেক্সাডেসিমাল রূপান্তর</p>
+  </footer>
+
+  <!-- Shared Hub Nav Script -->
+  <script src="../js/portal.js"></script>
+
+  <!-- JavaScript Logic -->
+  <script>
+    const HEX_REF_DATA = [
+      { label: 'Number(0-9)', decLabel: '0 – 9', values: ['0','1','2','3','4','5','6','7','8','9'], bin: '0000 – 1001' },
+      { label: 'A', decLabel: '10', values: ['A'], bin: '1010' },
+      { label: 'B', decLabel: '11', values: ['B'], bin: '1011' },
+      { label: 'C', decLabel: '12', values: ['C'], bin: '1100' },
+      { label: 'D', decLabel: '13', values: ['D'], bin: '1101' },
+      { label: 'E', decLabel: '14', values: ['E'], bin: '1110' },
+      { label: 'F', decLabel: '15', values: ['F'], bin: '1111' }
+    ];
+
+    let isHexToBin = false;
+    let sandboxBits = [0, 0, 1, 0];
+    let activeHexSymbols = new Set(['2', 'D', '5']);
+    let currentQuizData = null;
+    let quizScore = 0;
+    let quizTotal = 0;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHexRefTable();
+      updateSandboxUI();
+      processConversion();
+      generateQuizQuestion();
+
+      document.getElementById('binaryInput').addEventListener('input', () => processConversion(false));
+
+      const hash = window.location.hash.replace('#', '');
+      if (hash === 'quiz') switchTab('quiz');
+    });
+
+    function renderHexRefTable() {
+      const tbody = document.getElementById('hexRefTableBody');
+      tbody.innerHTML = '';
+      HEX_REF_DATA.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        const bgClass = idx % 2 === 0 ? 'bg-[#cfdcef]' : 'bg-[#e9eff7]';
+        const isHighlighted = row.values.some(v => activeHexSymbols.has(v));
+        tr.className = `${bgClass} border-b border-white transition-all cursor-pointer hover:bg-amber-100 ${isHighlighted ? 'hex-row-active' : ''}`;
+        tr.title = `বাইনারি মান: ${row.bin}`;
+        tr.onclick = () => {
+          if (row.values.length === 1) {
+            const dec = parseInt(row.decLabel, 10);
+            sandboxBits = dec.toString(2).padStart(4, '0').split('').map(Number);
+            updateSandboxUI();
+          }
+        };
+        tr.innerHTML = `<td class="py-2 px-4 border-r border-white font-semibold text-slate-900">${row.label}</td><td class="py-2 px-4 font-bold text-slate-900">${row.decLabel}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderShortcutTable(groups) {
+      const tbody = document.getElementById('shortcutTableBody');
+      tbody.innerHTML = '';
+      const validGroups = groups.filter(g => !g.isDot);
+      const uniqueGroups = [];
+      const seen = new Set();
+      validGroups.forEach(g => {
+        if (!seen.has(g.bits)) { seen.add(g.bits); uniqueGroups.push(g); }
+      });
+      const displayGroups = uniqueGroups.length > 0 ? uniqueGroups : [
+        { bits: '0010', dec: 2, hex: '2' },
+        { bits: '1101', dec: 13, hex: 'D' },
+        { bits: '0101', dec: 5, hex: '5' }
+      ];
+      displayGroups.forEach(g => {
+        const b = g.bits.split('');
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-orange-50 transition';
+        tr.innerHTML = `
+          <td class="border border-slate-800 py-2 ${b[0] === '1' ? 'text-orange-600 font-extrabold bg-orange-50/50' : 'text-slate-700'}">${b[0]}</td>
+          <td class="border border-slate-800 py-2 ${b[1] === '1' ? 'text-orange-600 font-extrabold bg-orange-50/50' : 'text-slate-700'}">${b[1]}</td>
+          <td class="border border-slate-800 py-2 ${b[2] === '1' ? 'text-orange-600 font-extrabold bg-orange-50/50' : 'text-slate-700'}">${b[2]}</td>
+          <td class="border border-slate-800 py-2 ${b[3] === '1' ? 'text-orange-600 font-extrabold bg-orange-50/50' : 'text-slate-700'}">${b[3]}</td>
+          <td class="border border-slate-800 py-2 font-bold text-slate-900 bg-slate-50">${g.dec} ${g.dec >= 10 ? `<span class="text-xs text-blue-700 font-extrabold">(${g.hex})</span>` : ''}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function toggleSandboxBit(index) {
+      sandboxBits[index] = sandboxBits[index] === 0 ? 1 : 0;
+      updateSandboxUI();
+    }
+
+    function resetSandbox() {
+      sandboxBits = [0, 0, 0, 0];
+      updateSandboxUI();
+    }
+
+    function updateSandboxUI() {
+      const weights = [8, 4, 2, 1];
+      let decSum = 0, parts = [];
+      sandboxBits.forEach((bit, idx) => {
+        const btn = document.getElementById(`sb-bit-${idx}`);
+        btn.textContent = bit;
+        if (bit === 1) {
+          btn.classList.remove('bg-white', 'text-slate-800');
+          btn.classList.add('bg-[#ed7d31]', 'text-white');
+          decSum += weights[idx];
+        } else {
+          btn.classList.remove('bg-[#ed7d31]', 'text-white');
+          btn.classList.add('bg-white', 'text-slate-800');
+        }
+        parts.push(`(${weights[idx]}×${bit})`);
+      });
+      const hexVal = decSum.toString(16).toUpperCase();
+      document.getElementById('sb-dec').textContent = decSum;
+      document.getElementById('sb-hex').textContent = hexVal;
+      document.getElementById('sb-formula').innerHTML = `গণনা: ${parts.join(' + ')} = <strong>${decSum}</strong> (Hex: <strong class="text-blue-700">${hexVal}</strong>)`;
+    }
+
+    function toggleConversionDirection() {
+      isHexToBin = !isHexToBin;
+      const inputEl = document.getElementById('binaryInput');
+      const labelEl = document.getElementById('inputLabel');
+      const dirText = document.getElementById('directionText');
+      if (isHexToBin) {
+        labelEl.textContent = 'হেক্সাডেসিমাল সংখ্যা লিখুন (0-9, A-F এবং দশমিক বিন্দু):';
+        dirText.textContent = 'Hexadecimal → Binary মোড';
+        inputEl.placeholder = 'যেমন: 2D.D5';
+        inputEl.value = '2D.D5';
+      } else {
+        labelEl.textContent = 'বাইনারি সংখ্যা লিখুন (দশমিক বিন্দুসহ বা ছাড়া):';
+        dirText.textContent = 'Binary → Hexadecimal মোড';
+        inputEl.placeholder = 'যেমন: 101101.11010101';
+        inputEl.value = '101101.11010101';
+      }
+      processConversion(true);
+    }
+
+    function loadPreset(val) {
+      if (isHexToBin) toggleConversionDirection();
+      document.getElementById('binaryInput').value = val;
+      processConversion(true);
+    }
+
+    function processConversion(animate = false) {
+      const rawInput = document.getElementById('binaryInput').value.trim().toUpperCase();
+      const errorEl = document.getElementById('inputError');
+      errorEl.classList.add('hidden');
+      if (!rawInput) {
+        errorEl.textContent = 'অনুগ্রহ করে একটি সংখ্যা লিখুন।';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!isHexToBin) {
+        if (!/^[01]+(\.[01]+)?$/.test(rawInput) && !/^\.[01]+$/.test(rawInput) && !/^[01]+\.$/.test(rawInput)) {
+          errorEl.textContent = 'ভুল ইনপুট! বাইনারি সংখ্যায় শুধুমাত্র 0, 1 এবং সর্বোচ্চ একটি দশমিক বিন্দু (.) ব্যবহার করা যাবে।';
+          errorEl.classList.remove('hidden');
+          return;
+        }
+        const parts = rawInput.split('.');
+        let intPart = parts[0] || '0';
+        let fracPart = parts.length > 1 ? parts[1] : '';
+        const intPadCount = (4 - (intPart.length % 4)) % 4;
+        const paddedInt = '0'.repeat(intPadCount) + intPart;
+        let fracPadCount = 0, paddedFrac = '';
+        if (fracPart.length > 0) {
+          fracPadCount = (4 - (fracPart.length % 4)) % 4;
+          paddedFrac = fracPart + '0'.repeat(fracPadCount);
+        }
+
+        const groups = [];
+        for (let i = 0; i < paddedInt.length; i += 4) {
+          const chunk = paddedInt.slice(i, i + 4);
+          const dec = parseInt(chunk, 2);
+          const hex = dec.toString(16).toUpperCase();
+          const paddedFlags = [false, false, false, false];
+          if (i === 0 && intPadCount > 0) for (let p = 0; p < intPadCount; p++) paddedFlags[p] = true;
+          groups.push({ isDot: false, bits: chunk, dec, hex, paddedFlags, section: 'পূর্ণাংশ' });
+        }
+        if (parts.length > 1 && fracPart.length > 0) {
+          groups.push({ isDot: true });
+          const totalFracGroups = paddedFrac.length / 4;
+          for (let i = 0; i < paddedFrac.length; i += 4) {
+            const chunk = paddedFrac.slice(i, i + 4);
+            const dec = parseInt(chunk, 2);
+            const hex = dec.toString(16).toUpperCase();
+            const paddedFlags = [false, false, false, false];
+            if ((i / 4) === totalFracGroups - 1 && fracPadCount > 0) for (let p = 4 - fracPadCount; p < 4; p++) paddedFlags[p] = true;
+            groups.push({ isDot: false, bits: chunk, dec, hex, paddedFlags, section: 'ভগ্নাংশ' });
+          }
+        }
+        renderVisualDiagram(rawInput, groups, animate);
+      } else {
+        if (!/^[0-9A-F]+(\.[0-9A-F]+)?$/.test(rawInput)) {
+          errorEl.textContent = 'ভুল ইনপুট! হেক্সাডেসিমাল সংখ্যায় শুধুমাত্র 0-9, A-F এবং একটি দশমিক বিন্দু (.) ব্যবহার করা যাবে।';
+          errorEl.classList.remove('hidden');
+          return;
+        }
+        const groups = [];
+        for (let char of rawInput) {
+          if (char === '.') groups.push({ isDot: true });
+          else {
+            const dec = parseInt(char, 16);
+            groups.push({ isDot: false, bits: dec.toString(2).padStart(4, '0'), dec, hex: char, paddedFlags: [false, false, false, false], section: 'হেক্স ডিজিট' });
+          }
+        }
+        renderVisualDiagram(rawInput, groups, animate);
+      }
+    }
+
+    function renderVisualDiagram(rawInput, groups, animate) {
+      const container = document.getElementById('visualDiagramContainer');
+      container.innerHTML = '';
+      activeHexSymbols = new Set(groups.filter(g => !g.isDot).map(g => g.hex));
+      renderHexRefTable();
+      renderShortcutTable(groups);
+
+      const row1Wrapper = document.createElement('div');
+      row1Wrapper.className = 'flex flex-col items-center';
+      row1Wrapper.innerHTML = `<span class="text-xs font-bold text-slate-500 mb-1.5">${isHexToBin ? 'ধাপ ১: প্রদত্ত হেক্সাডেসিমাল সংখ্যা' : 'ধাপ ১: প্রদত্ত বাইনারি সংখ্যা'}</span>`;
+      const row1 = document.createElement('div');
+      row1.className = 'flex items-center shadow-sm';
+      rawInput.split('').forEach((ch, idx) => {
+        const cell = document.createElement('div');
+        cell.className = `w-9 h-10 sm:w-11 sm:h-12 border border-slate-800 ${idx > 0 ? '-ml-[1px]' : ''} bg-white flex items-center justify-center mono-num text-lg sm:text-xl font-bold text-slate-900`;
+        cell.textContent = ch;
+        row1.appendChild(cell);
+      });
+      row1Wrapper.appendChild(row1);
+      container.appendChild(row1Wrapper);
+
+      const arrow1 = document.createElement('div');
+      arrow1.className = 'text-slate-400 text-sm font-bold leading-none';
+      arrow1.innerHTML = '↓ <span class="text-xs font-sans font-normal text-slate-500">৪-বিট গ্রুপ ও প্যাডিং</span> ↓';
+      container.appendChild(arrow1);
+
+      const row2Wrapper = document.createElement('div');
+      row2Wrapper.className = 'flex flex-col items-center';
+      const row2 = document.createElement('div');
+      row2.className = 'flex items-center shadow-md';
+
+      let colorToggle = 0;
+      groups.forEach((g, gIdx) => {
+        if (g.isDot) {
+          const dotCell = document.createElement('div');
+          dotCell.className = 'w-9 h-11 sm:w-11 sm:h-12 border border-slate-800 -ml-[1px] bg-white flex items-center justify-center mono-num text-xl font-extrabold text-slate-900';
+          dotCell.textContent = '.';
+          row2.appendChild(dotCell);
+        } else {
+          const isGreen = colorToggle % 2 === 0;
+          const bgStyle = isGreen ? 'bg-[#00a651]' : 'bg-[#0072bc]';
+          const textStyle = (gIdx === 0 && isGreen) ? 'text-slate-950' : 'text-amber-300';
+          g.bits.split('').forEach((bit, bIdx) => {
+            const bitCell = document.createElement('div');
+            const isPadded = g.paddedFlags && g.paddedFlags[bIdx];
+            bitCell.className = `bit-cell w-8 h-11 sm:w-10 sm:h-12 border border-slate-800 ${(gIdx > 0 || bIdx > 0) ? '-ml-[1px]' : ''} ${bgStyle} flex flex-col items-center justify-center mono-num text-lg sm:text-xl font-extrabold ${textStyle} relative cursor-default`;
+            if (animate) { bitCell.classList.add('animate-pop'); bitCell.style.animationDelay = `${gIdx * 120}ms`; }
+            bitCell.innerHTML = `<span>${bit}</span>${isPadded ? '<span class="text-[9px] leading-none bg-black/30 text-white px-1 rounded mt-0.5 font-sans">pad</span>' : ''}`;
+            bitCell.title = isPadded ? '৪-বিট পূর্ণ করার জন্য অতিরিক্ত 0 যোগ করা হয়েছে' : `গ্রুপ ${g.bits} → Decimal: ${g.dec}, Hex: ${g.hex}`;
+            row2.appendChild(bitCell);
+          });
+          colorToggle++;
+        }
+      });
+      row2Wrapper.appendChild(row2);
+      container.appendChild(row2Wrapper);
+
+      const arrow2 = document.createElement('div');
+      arrow2.className = 'text-slate-400 text-sm font-bold leading-none';
+      arrow2.innerHTML = '↓ <span class="text-xs font-sans font-normal text-slate-500">8-4-2-1 মান অনুযায়ী হেক্সাডেসিমাল</span> ↓';
+      container.appendChild(arrow2);
+
+      const row3Wrapper = document.createElement('div');
+      row3Wrapper.className = 'flex flex-col items-center';
+      const row3 = document.createElement('div');
+      row3.className = 'flex items-center shadow-md';
+      colorToggle = 0;
+      let finalHexStr = '', finalBinStr = '';
+      groups.forEach((g, gIdx) => {
+        if (g.isDot) {
+          finalHexStr += '.'; finalBinStr += '.';
+          const dotCell = document.createElement('div');
+          dotCell.className = 'w-9 h-11 sm:w-11 sm:h-12 border border-slate-800 -ml-[1px] bg-white flex items-center justify-center mono-num text-xl font-extrabold text-slate-900';
+          dotCell.textContent = '.';
+          row3.appendChild(dotCell);
+        } else {
+          finalHexStr += g.hex; finalBinStr += g.bits;
+          const isGreen = colorToggle % 2 === 0;
+          const bgStyle = isGreen ? 'bg-[#00a651]' : 'bg-[#0072bc]';
+          const hexCell = document.createElement('div');
+          hexCell.className = `bit-cell w-32 h-11 sm:w-40 sm:h-12 border border-slate-800 ${gIdx > 0 ? '-ml-[1px]' : ''} ${bgStyle} flex items-center justify-center mono-num text-xl sm:text-2xl font-extrabold text-slate-950 cursor-default`;
+          if (animate) { hexCell.classList.add('animate-pop'); hexCell.style.animationDelay = `${gIdx * 120 + 180}ms`; }
+          hexCell.textContent = g.hex;
+          row3.appendChild(hexCell);
+          colorToggle++;
+        }
+      });
+      row3Wrapper.appendChild(row3);
+      container.appendChild(row3Wrapper);
+
+      const finalBanner = document.getElementById('finalResultDisplay');
+      if (!isHexToBin) {
+        finalBanner.textContent = `(${rawInput})₂ = (${finalHexStr})₁₆`;
+      } else {
+        let cleanBin = finalBinStr;
+        if (cleanBin.includes('.')) {
+          let [iP, fP] = cleanBin.split('.');
+          iP = iP.replace(/^0+/, '') || '0';
+          fP = fP.replace(/0+$/, '');
+          cleanBin = fP.length > 0 ? `${iP}.${fP}` : iP;
+        } else cleanBin = cleanBin.replace(/^0+/, '') || '0';
+        finalBanner.textContent = `(${rawInput})₁₆ = (${cleanBin})₂`;
+      }
+      renderExplanationCards(groups);
+    }
+
+    function renderExplanationCards(groups) {
+      const grid = document.getElementById('stepExplanationGrid');
+      grid.innerHTML = '';
+      const weights = [8, 4, 2, 1];
+      let colorToggle = 0;
+      groups.forEach((g) => {
+        if (g.isDot) return;
+        const isGreen = colorToggle % 2 === 0;
+        const borderClass = isGreen ? 'border-emerald-300 bg-emerald-50/60' : 'border-blue-300 bg-blue-50/60';
+        const badgeClass = isGreen ? 'bg-[#00a651] text-white' : 'bg-[#0072bc] text-white';
+        const activeWeights = g.bits.split('').map(Number).map((b, i) => (b === 1 ? weights[i] : 0)).filter(w => w > 0);
+        const sumExpression = activeWeights.length > 0 ? activeWeights.join(' + ') : '0';
+        const card = document.createElement('div');
+        card.className = `rounded-xl border ${borderClass} p-3 text-xs sm:text-sm space-y-1.5 hover-card-fx`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded font-bold mono-num ${badgeClass}">${g.bits}</span>
+            <span class="text-xs font-semibold text-slate-500">${g.section}</span>
+          </div>
+          <div class="text-slate-700 mono-num text-xs">8-4-2-1 যোগ: ${sumExpression} = <strong>${g.dec}</strong></div>
+          <div class="font-bold text-slate-900">হেক্সাডেসিমাল মান = <span class="mono-num text-base text-indigo-700">${g.hex}</span></div>
+        `;
+        grid.appendChild(card);
+        colorToggle++;
+      });
+    }
+
+    function animateStepByStep() { processConversion(true); }
+
+    function copyResult() {
+      const text = document.getElementById('finalResultDisplay').textContent;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      const btnText = document.getElementById('copyBtnText');
+      btnText.textContent = 'কপি হয়েছে!';
+      setTimeout(() => { btnText.textContent = 'ফলাফল কপি করুন'; }, 1800);
+    }
+
+    function switchTab(tab) {
+      const viewConv = document.getElementById('viewConverter');
+      const viewQuiz = document.getElementById('viewQuiz');
+      const tabConv = document.getElementById('tabConverter');
+      const tabQuiz = document.getElementById('tabQuiz');
+      if (tab === 'converter') {
+        viewConv.classList.remove('hidden'); viewQuiz.classList.add('hidden');
+        tabConv.classList.add('bg-blue-600', 'text-white', 'shadow'); tabConv.classList.remove('text-slate-300');
+        tabQuiz.classList.remove('bg-blue-600', 'text-white', 'shadow'); tabQuiz.classList.add('text-slate-300');
+      } else {
+        viewConv.classList.add('hidden'); viewQuiz.classList.remove('hidden');
+        tabQuiz.classList.add('bg-blue-600', 'text-white', 'shadow'); tabQuiz.classList.remove('text-slate-300');
+        tabConv.classList.remove('bg-blue-600', 'text-white', 'shadow'); tabConv.classList.add('text-slate-300');
+      }
+      if (history.replaceState) history.replaceState(null, '', `#${tab}`);
+    }
+
+    const QUIZ_BANK = [
+      { bin: '101101.11010101', hex: '2D.D5', options: ['2D.D5', 'B5.D5', '2C.E5', '3D.D4'], hint: 'বামে 00 যোগ করলে 0010 (2) এবং 1101 (D), ডানে 1101 (D) এবং 0101 (5) হয়।' },
+      { bin: '11111010', hex: 'FA', options: ['FA', 'AF', 'EA', 'F8'], hint: '1111 = 15 (F) এবং 1010 = 10 (A)।' },
+      { bin: '1011.11', hex: 'B.C', options: ['B.C', 'B.3', 'D.C', 'A.C'], hint: 'পূর্ণাংশ 1011 = 11 (B), ভগ্নাংশ .11 এর ডানে দুটি 0 বসালে .1100 = 12 (C) হয়।' },
+      { bin: '11001110', hex: 'CE', options: ['CE', 'EC', 'DE', 'CF'], hint: '1100 = 12 (C) এবং 1110 = 14 (E)।' },
+      { bin: '101.101', hex: '5.A', options: ['5.A', '5.5', 'A.5', '5.C'], hint: 'পূর্ণাংশ 0101 = 5, ভগ্নাংশ .1010 = 10 (A)।' },
+      { bin: '11011111', hex: 'DF', options: ['DF', 'BF', 'CF', 'EF'], hint: '1101 = 13 (D) এবং 1111 = 15 (F)।' }
+    ];
+
+    function generateQuizQuestion() {
+      const feedbackEl = document.getElementById('quizFeedback');
+      feedbackEl.classList.add('hidden');
+      currentQuizData = QUIZ_BANK[Math.floor(Math.random() * QUIZ_BANK.length)];
+      document.getElementById('quizQuestionText').textContent = '8-4-2-1 পদ্ধতিতে নিচের বাইনারি সংখ্যাটির হেক্সাডেসিমাল মান কত?';
+      document.getElementById('quizQuestionCode').textContent = `(${currentQuizData.bin})₂ = (?)₁₆`;
+      const shuffled = [...currentQuizData.options].sort(() => Math.random() - 0.5);
+      const optionsDiv = document.getElementById('quizOptions');
+      optionsDiv.innerHTML = '';
+      shuffled.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn mono-num text-lg font-bold py-3.5 px-4 rounded-xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50 transition text-slate-800 cursor-pointer';
+        btn.textContent = `(${opt})₁₆`;
+        btn.onclick = () => checkQuizAnswer(opt, btn);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function checkQuizAnswer(selected, btnEl) {
+      document.querySelectorAll('.quiz-opt-btn').forEach(b => b.disabled = true);
+      quizTotal++;
+      const feedbackEl = document.getElementById('quizFeedback');
+      feedbackEl.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-red-50', 'border-red-300', 'text-red-900');
+      if (selected === currentQuizData.hex) {
+        quizScore++;
+        btnEl.classList.add('bg-emerald-600', 'text-white', 'border-emerald-700');
+        feedbackEl.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+        feedbackEl.innerHTML = `✅ <strong>সঠিক উত্তর!</strong> ${currentQuizData.hint}`;
+      } else {
+        btnEl.classList.add('bg-red-600', 'text-white', 'border-red-700');
+        feedbackEl.classList.add('bg-red-50', 'border-red-300', 'text-red-900');
+        feedbackEl.innerHTML = `❌ <strong>ভুল উত্তর!</strong> সঠিক উত্তর হলো <strong>(${currentQuizData.hex})₁₆</strong>। ব্যাখ্যা: ${currentQuizData.hint}`;
+      }
+      document.getElementById('quizScore').textContent = quizScore;
+      document.getElementById('quizTotal').textContent = quizTotal;
+    }
+
+    function loadQuizInConverter() {
+      if (currentQuizData) { switchTab('converter'); loadPreset(currentQuizData.bin); }
+    }
+  </script>
+</body>
+</html>
